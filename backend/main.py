@@ -5,11 +5,11 @@ import re
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-load_dotenv(Path(__file__).with_name(".env"), override=True)
+load_dotenv(Path(__file__).with_name(".env"))
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = (
@@ -20,13 +20,24 @@ SUPABASE_KEY = (
     or ""
 )
 
+allow_origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
+extra_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
+    if origin.strip()
+]
+vercel_url = os.getenv("VERCEL_URL", "").strip()
+if vercel_url:
+    extra_origins.append(f"https://{vercel_url}")
+
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_origins=[*allow_origins, *extra_origins],
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
 )
+router = APIRouter()
 
 CAPITALS = {
     "한국": "서울",
@@ -85,7 +96,7 @@ class LoginRequest(BaseModel):
     password: str
 
 
-@app.post("/login")
+@router.post("/login")
 def login(data: LoginRequest):
     email = data.email.strip()
     password = data.password
@@ -143,7 +154,7 @@ def login(data: LoginRequest):
 
     raise HTTPException(status_code=401, detail=detail)
 
-@app.post("/chat")
+@router.post("/chat")
 def chat(data: Question):
     match = CURRENCY_QUESTION.fullmatch(data.question.strip())
     if match:
@@ -151,3 +162,7 @@ def chat(data: Question):
         return {"answer": f"{CURRENCIES[country]}입니다."}
 
     return {"answer": "해당 정보가 없습니다."}
+
+
+app.include_router(router)
+app.include_router(router, prefix="/api")
