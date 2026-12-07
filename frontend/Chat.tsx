@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { LoginForm } from "@/components/login-form";
 
 type Message = { role: string; text: string };
 
 type ChatResponse = { answer: string };
 
 export default function Chat() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [loggingIn, setLoggingIn] = useState(false);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
@@ -41,7 +37,7 @@ export default function Chat() {
       const { answer }: ChatResponse = await response.json();
       setMessages((previous) => [
         ...previous,
-        { role: "내비서", text: answer },
+        { role: "희다", text: answer },
       ]);
     } catch {
       setMessages((previous) => [
@@ -51,55 +47,6 @@ export default function Chat() {
     } finally {
       setSending(false);
     }
-  }
-
-  async function handleLogin({
-    email,
-    password,
-  }: {
-    email: string;
-    password: string;
-  }) {
-    if (loggingIn) return;
-    setLoginError(null);
-    setLoggingIn(true);
-
-    try {
-      const response = await fetch("http://127.0.0.1:8080/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data: { ok?: boolean; detail?: string } | null = await response
-        .json()
-        .catch(() => null);
-
-      if (!response.ok || !data?.ok) {
-        setLoginError(data?.detail ?? "로그인에 실패했습니다.");
-        return;
-      }
-
-      setLoggedIn(true);
-    } catch {
-      setLoginError("백엔드 인증 서버에 연결할 수 없습니다.");
-    } finally {
-      setLoggingIn(false);
-    }
-  }
-
-  if (!loggedIn) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-6 md:p-10">
-        <div className="w-full max-w-sm">
-          <LoginForm
-            onLogin={handleLogin}
-            errorMessage={loginError}
-            loading={loggingIn}
-          />
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -132,7 +79,7 @@ export default function Chat() {
             <div>{message.text}</div>
           </article>
         ))}
-        {sending && <p>내비서가 답변을 준비하고 있습니다.</p>}
+        {sending && <p>희다가 답변을 준비하고 있습니다.</p>}
       </section>
       <form onSubmit={sendQuestion} style={{ display: "flex", alignItems: "center", gap: 8, paddingBlock: 8 }}>
         <label htmlFor="question">질문</label>
