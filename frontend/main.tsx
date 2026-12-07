@@ -5,15 +5,29 @@ import { Button } from "@/components/ui/button";
 import { LoginForm } from "@/components/login-form";
 import "./index.css";
 import Chat from "./Chat";
+import SettingPage from "./SettingPage";
 
-type View = "main" | "login";
+type View = "main" | "login" | "admin";
+
+const BOOKMARK_STORAGE_KEY = "heeda_admin_bookmarked";
+
+function readInitialBookmark(): boolean {
+  try {
+    return window.localStorage.getItem(BOOKMARK_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 function App() {
   const [view, setView] = useState<View>("main");
   const [loggedIn, setLoggedIn] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [adminRefreshKey, setAdminRefreshKey] = useState(0);
+  const [bookmarked, setBookmarked] = useState<boolean>(readInitialBookmark);
 
   async function handleLogin({
     email,
@@ -33,9 +47,8 @@ function App() {
         body: JSON.stringify({ email, password }),
       });
 
-      const data: { ok?: boolean; detail?: string } | null = await response
-        .json()
-        .catch(() => null);
+      const data: { ok?: boolean; email?: string; detail?: string } | null =
+        await response.json().catch(() => null);
 
       if (!response.ok || !data?.ok) {
         setLoginError(data?.detail ?? "로그인에 실패했습니다.");
@@ -43,7 +56,8 @@ function App() {
       }
 
       setLoggedIn(true);
-      setView("main");
+      setUserEmail(data.email ?? email);
+      setView("admin");
     } catch {
       setLoginError("백엔드 인증 서버에 연결할 수 없습니다.");
     } finally {
@@ -51,18 +65,50 @@ function App() {
     }
   }
 
+  function handleToggleBookmark() {
+    setBookmarked((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(BOOKMARK_STORAGE_KEY, String(next));
+      } catch {
+        // 스토리지 접근 불가 환경에서는 메모리 상태만 유지
+      }
+      return next;
+    });
+  }
+
+  if (view === "admin") {
+    return (
+      <SettingPage
+        key={adminRefreshKey}
+        userEmail={userEmail}
+        bookmarked={bookmarked}
+        onGoHome={() => setView("main")}
+        onGoLogin={() => {
+          setLoginError(null);
+          setView("login");
+        }}
+        onRefresh={() => setAdminRefreshKey((prev) => prev + 1)}
+        onToggleBookmark={handleToggleBookmark}
+      />
+    );
+  }
+
   return (
     <div className="min-h-dvh flex flex-col bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-6 py-4">
         <header className="flex items-center justify-between gap-4 py-1">
-          <button
-            type="button"
-            aria-label="홈"
-            onClick={() => setView("main")}
-            className="shrink-0 rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
-          > 
-            <Home className="size-6 stroke-[1.75]" />
-          </button> 희다
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="홈"
+              onClick={() => setView("main")}
+              className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <Home className="size-6 stroke-[1.75]" />
+            </button>
+            <span className="text-sm font-medium">희다</span>
+          </div>
 
           <div className="flex flex-1 max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-background px-3.5 py-1.5">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -77,7 +123,17 @@ function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <User className="size-6 stroke-[1.75]" aria-hidden="true" />
+            <button
+              type="button"
+              aria-label="관리자 홈 또는 로그인"
+              onClick={() => {
+                setLoginError(null);
+                setView(loggedIn ? "admin" : "login");
+              }}
+              className="rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <User className="size-6 stroke-[1.75]" />
+            </button>
             {loggedIn ? (
               <Button
                 type="button"
@@ -85,6 +141,7 @@ function App() {
                 size="sm"
                 onClick={() => {
                   setLoggedIn(false);
+                  setUserEmail(null);
                   setView("main");
                 }}
               >
