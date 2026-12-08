@@ -3,11 +3,13 @@ import { createRoot } from "react-dom/client";
 import { Home, Search, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoginForm } from "@/components/login-form";
+import { RemoteControl } from "@/components/remote-control";
 import "./index.css";
 import Chat from "./Chat";
 import SettingPage from "./SettingPage";
+import titanicIcon from "./assets/titanic-icon.png";
 
-type View = "main" | "login" | "admin";
+type View = "main" | "login" | "admin" | "titanic";
 
 const BOOKMARK_STORAGE_KEY = "heeda_admin_bookmarked";
 
@@ -94,11 +96,16 @@ function App() {
     );
   }
 
+  if (view === "titanic") {
+    return <main className="min-h-dvh bg-background" aria-label="타이타닉 페이지" />;
+  }
+
   return (
     <div className="min-h-dvh flex flex-col bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-6 py-4">
+      <RemoteControl />
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-6 py-4 sm:pr-20 xl:pr-6">
         <header className="flex items-center justify-between gap-4 py-1">
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               aria-label="홈"
@@ -108,8 +115,21 @@ function App() {
               <Home className="size-6 stroke-[1.75]" />
             </button>
             <span className="text-sm font-medium">희다</span>
+            <button
+              type="button"
+              aria-label="타이타닉"
+              onClick={() => setView("titanic")}
+              className="flex flex-col items-center leading-none rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <img
+                src={titanicIcon}
+                alt="타이타닉"
+                className="size-6 object-contain"
+              />
+              <span className="mt-0.5 text-[11px] font-medium">타이타닉</span>
+            </button>
           </div>
-
+         
           <div className="flex flex-1 max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-background px-3.5 py-1.5">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input
