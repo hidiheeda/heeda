@@ -1,5 +1,13 @@
+import { useState } from "react";
 import { Ship } from "lucide-react";
-import titanicHero from "./assets/titanic-hero.jpg";
+import titanicHero from "./assets/titanic-hero.png";
+import {
+  PassengerAvatar,
+  type AgeGroup,
+  type Fate,
+  type Pclass,
+  type Sex,
+} from "./components/passenger-avatar";
 
 const STEPS = ["데이터 탐색", "전처리", "모델 학습", "생존 예측"];
 
@@ -18,26 +26,41 @@ const MODELS = [
   { name: "KNN", accuracy: 75 },
 ];
 
-const EXAMPLE_RESULT = "생존";
+function getAgeGroup(age: string): AgeGroup {
+  if (age === "") return "청년";
+  if (Number(age) < 16) return "어린이";
+  return Number(age) < 40 ? "청년" : "중노년";
+}
+
+// 모델이 아닌 예시 규칙: 1·2등석의 여성과 어린이만 생존으로 표시합니다.
+function getExampleFate(sex: Sex, ageGroup: AgeGroup, pclass: Pclass): Fate {
+  return pclass !== "3" && (sex === "female" || ageGroup === "어린이") ? "생존" : "사망";
+}
 
 const PANEL_CLASS = "rounded-xl border border-border p-4";
 const CONTROL_CLASS =
   "h-11 w-full rounded-lg border border-border bg-background px-2.5 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
 export default function TitanicPage() {
+  const [sex, setSex] = useState<Sex>("female");
+  const [age, setAge] = useState("25");
+  const [pclass, setPclass] = useState<Pclass>("1");
+  const [fate, setFate] = useState<Fate | null>(null);
+  const ageGroup = getAgeGroup(age);
+
   return (
     <main
       aria-label="타이타닉 페이지"
       className="flex-1 bg-background text-foreground"
     >
       <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-24 sm:px-6 sm:pr-20 sm:pb-12 lg:pr-6">
-        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
+        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인 사진을 180x132 픽셀로 편집: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
         <img
           src={titanicHero}
-          alt="1912년 4월 10일 사우샘프턴을 떠나는 타이타닉호"
-          width={1440}
-          height={1059}
-          className="mb-4 h-auto max-h-[75dvh] w-full rounded-2xl object-cover object-[50%_54%]"
+          alt="픽셀 아트로 편집한 타이타닉호 사진"
+          width={180}
+          height={132}
+          className="mb-4 h-auto max-h-[75dvh] w-full rounded-2xl object-cover object-[50%_54%] [image-rendering:pixelated]"
         />
         <section
           aria-labelledby="titanic-title"
@@ -115,14 +138,26 @@ export default function TitanicPage() {
               <p className="mt-1 text-sm text-foreground/80">
                 내가 타이타닉에 탑승했다면?
               </p>
-              {/* 백엔드 연동 전이라 제출해도 예시 결과가 바뀌지 않습니다. */}
+              <div className="mt-3">
+                <PassengerAvatar sex={sex} ageGroup={ageGroup} pclass={pclass} fate={fate} />
+              </div>
+              {/* 백엔드 연동 전이라 예시 규칙으로 결과를 정합니다. 입력을 바꾸면 결과를 지웁니다. */}
               <form
-                onSubmit={(event) => event.preventDefault()}
+                onChange={() => setFate(null)}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setFate(getExampleFate(sex, ageGroup, pclass));
+                }}
                 className="mt-3 flex flex-col gap-2.5 text-sm"
               >
                 <label className="flex flex-col gap-1.5">
                   성별
-                  <select name="sex" defaultValue="female" className={CONTROL_CLASS}>
+                  <select
+                    name="sex"
+                    value={sex}
+                    onChange={(event) => setSex(event.target.value as Sex)}
+                    className={CONTROL_CLASS}
+                  >
                     <option value="female">여성</option>
                     <option value="male">남성</option>
                   </select>
@@ -134,14 +169,20 @@ export default function TitanicPage() {
                     type="number"
                     min={0}
                     max={100}
-                    defaultValue={25}
+                    value={age}
+                    onChange={(event) => setAge(event.target.value)}
                     required
                     className={CONTROL_CLASS}
                   />
                 </label>
                 <label className="flex flex-col gap-1.5">
                   객실 등급
-                  <select name="pclass" defaultValue="1" className={CONTROL_CLASS}>
+                  <select
+                    name="pclass"
+                    value={pclass}
+                    onChange={(event) => setPclass(event.target.value as Pclass)}
+                    className={CONTROL_CLASS}
+                  >
                     <option value="1">1등석</option>
                     <option value="2">2등석</option>
                     <option value="3">3등석</option>
@@ -154,9 +195,22 @@ export default function TitanicPage() {
                   생존 예측하기
                 </button>
               </form>
-              <div className="mt-2.5 rounded-lg border border-border p-2.5 text-center">
+              <div
+                aria-live="polite"
+                className="mt-2.5 rounded-lg border border-border p-2.5 text-center"
+              >
                 <p className="text-sm text-foreground/80">예측 결과 예시</p>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-500">{EXAMPLE_RESULT}</p>
+                <p
+                  className={`text-2xl font-bold ${
+                    fate === "생존"
+                      ? "text-green-600 dark:text-green-500"
+                      : fate === "사망"
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-foreground/50"
+                  }`}
+                >
+                  {fate ?? "?"}
+                </p>
               </div>
             </section>
           </div>
