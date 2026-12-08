@@ -1,7 +1,9 @@
 from datetime import datetime
+from email.message import EmailMessage
 import os
 from pathlib import Path
 import re
+import smtplib
 
 import httpx
 from dotenv import load_dotenv
@@ -10,6 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 load_dotenv(Path(__file__).with_name(".env"))
+# .env는 Git에 포함되므로 메일 비밀번호는 Git에서 제외된 .env.local에 둡니다.
+load_dotenv(Path(__file__).with_name(".env.local"))
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = (
@@ -18,6 +22,13 @@ SUPABASE_KEY = (
     or os.getenv("SUPABASE_ANON_KEY")
     or os.getenv("SUPABASE_PUBLISHABLE_KYE")
     or ""
+)
+
+MAIL_ADDRESS = "hidiheeda@gmail.com"
+# Google이 앱 비밀번호를 공백으로 나눠 보여 주므로 공백을 제거합니다.
+GMAIL_APP_PASSWORD = "".join(os.getenv("GMAIL_APP_PASSWORD", "").split())
+EMAIL_PATTERN = re.compile(
+    r"[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}"
 )
 
 allow_origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
@@ -96,6 +107,12 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class MailRequest(BaseModel):
+    email: str
+    subject: str
+    message: str
+
+
 @router.post("/login")
 def login(data: LoginRequest):
     email = data.email.strip()
@@ -153,6 +170,45 @@ def login(data: LoginRequest):
         detail = "로그인 승인에 실패했습니다."
 
     raise HTTPException(status_code=401, detail=detail)
+
+
+@router.post("/mail")
+def send_mail(data: MailRequest):
+    email = data.email.strip()
+    subject = " ".join(data.subject.split())
+    message = data.message.strip()
+    if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
+        raise HTTPException(status_code=400, detail="이메일 주소를 확인해 주세요.")
+    if not subject or not message:
+        raise HTTPException(status_code=400, detail="제목과 내용을 입력해 주세요.")
+    if len(subject) > 100 or len(message) > 5000:
+        raise HTTPException(status_code=400, detail="제목 또는 내용이 너무 깁니다.")
+    if not GMAIL_APP_PASSWORD:
+        raise HTTPException(
+            status_code=500,
+            detail="메일 발송 설정이 아직 완료되지 않았습니다.",
+        )
+
+    mail = EmailMessage()
+    mail["From"] = MAIL_ADDRESS
+    mail["To"] = MAIL_ADDRESS
+    mail["Reply-To"] = email
+    mail["Subject"] = f"[홈페이지 문의] {subject}"
+    mail.set_content(f"보낸 사람: {email}\n\n{message}")
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
+            smtp.login(MAIL_ADDRESS, GMAIL_APP_PASSWORD)
+            smtp.send_message(mail)
+    except (smtplib.SMTPException, OSError) as error:
+        print(f"[MAIL] 발송 실패: {type(error).__name__}", flush=True)
+        raise HTTPException(
+            status_code=502,
+            detail="메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        )
+
+    return {"ok": True}
+
 
 @router.post("/chat")
 def chat(data: Question):
