@@ -10,6 +10,7 @@ import higgsfieldIcon from "@/assets/sites/higgsfield.png";
 import huggingfaceIcon from "@/assets/sites/huggingface.svg";
 import kubernetesIcon from "@/assets/sites/kubernetes.svg";
 import langcookIcon from "@/assets/sites/langcook.svg";
+import naebiseoIcon from "@/assets/sites/naebiseo.svg";
 import naverDictIcon from "@/assets/sites/naver-dict.png";
 import neonIcon from "@/assets/sites/neon.svg";
 import oedIcon from "@/assets/sites/oed.png";
@@ -58,6 +59,7 @@ export const SITE_GROUPS = [
       { label: "Kubernetes", href: "https://kubernetes.io", icon: kubernetesIcon },
       { label: "AWS", href: "https://aws.amazon.com", icon: awsIcon },
       { label: "LangCook", href: "https://langcook.com/", icon: langcookIcon },
+      { label: "내비서", href: "https://www.naebiseo.com/", icon: naebiseoIcon },
     ],
   },
   {
