@@ -51,7 +51,7 @@ export function NavBar({
                 alt="타이타닉"
                 className="size-6 object-contain"
               />
-              <span className="mt-0.5 text-[11px] font-medium">타이타닉</span>
+              <span className="mt-0.5 text-[9px] font-medium">타이타닉</span>
             </button>
           </div>
 
