@@ -112,7 +112,7 @@ export function MailDialog({ dialogRef }: MailDialogProps) {
                 maxLength={5000}
                 readOnly={sending}
                 required
-                className="w-full resize-none rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="w-full resize-none rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </Field>
             {error && (

@@ -23,78 +23,81 @@ export function NavBar({
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <header className="sticky top-0 z-30 bg-background">
-      <nav
-        aria-label="주요 메뉴"
-        className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-6 py-5 sm:gap-4 sm:pr-20 xl:pr-6"
-      >
-        <div className="flex shrink-0 items-center gap-2.5">
-          <button
-            type="button"
-            aria-label="홈"
-            onClick={onGoHome}
-            className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
-          >
-            <Home className="size-6 stroke-[1.75]" />
-          </button>
-          <span className="text-sm font-medium">희다</span>
-          <button
-            type="button"
-            aria-label="타이타닉"
-            onClick={onGoTitanic}
-            className="flex flex-col items-center leading-none rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
-          >
-            <img
-              src={titanicIcon}
-              alt="타이타닉"
-              className="size-6 object-contain"
+    // 고정된 바가 차지하던 자리를 같은 높이로 비워 둡니다.
+    <div className="h-[85px] shrink-0">
+      <header className="fixed inset-x-0 top-0 z-30 h-[85px] bg-background">
+        <nav
+          aria-label="주요 메뉴"
+          className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-5 sm:gap-4 sm:pl-6 sm:pr-20 xl:pr-6"
+        >
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+            <button
+              type="button"
+              aria-label="홈"
+              onClick={onGoHome}
+              className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <Home className="size-6 stroke-[1.75]" />
+            </button>
+            <span className="text-sm font-medium">희다</span>
+            <button
+              type="button"
+              aria-label="타이타닉"
+              onClick={onGoTitanic}
+              className="flex flex-col items-center leading-none rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <img
+                src={titanicIcon}
+                alt="타이타닉"
+                className="size-6 object-contain"
+              />
+              <span className="mt-0.5 text-[11px] font-medium">타이타닉</span>
+            </button>
+          </div>
+
+          <div className="flex min-w-0 flex-1 max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-background px-2.5 sm:px-3.5 py-1.5">
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="검색"
+              placeholder="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="h-5 w-full min-w-0 bg-transparent text-base outline-none md:text-sm placeholder:text-muted-foreground"
             />
-            <span className="mt-0.5 text-[11px] font-medium">타이타닉</span>
-          </button>
-        </div>
+          </div>
 
-        <div className="flex flex-1 max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-background px-3.5 py-1.5">
-          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="검색"
-            placeholder="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2.5">
-          <button
-            type="button"
-            aria-label="관리자 홈 또는 로그인"
-            onClick={loggedIn ? onGoAdmin : onGoLogin}
-            className="rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
-          >
-            <User className="size-6 stroke-[1.75]" />
-          </button>
-          {loggedIn ? (
-            <Button
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              onClick={onLogout}
+              aria-label="관리자 홈 또는 로그인"
+              onClick={loggedIn ? onGoAdmin : onGoLogin}
+              className="rounded-md p-1 hover:bg-muted transition-colors cursor-pointer"
             >
-              로그아웃
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onGoLogin}
-            >
-              로그인
-            </Button>
-          )}
-        </div>
-      </nav>
-    </header>
+              <User className="size-6 stroke-[1.75]" />
+            </button>
+            {loggedIn ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onLogout}
+              >
+                로그아웃
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onGoLogin}
+              >
+                로그인
+              </Button>
+            )}
+          </div>
+        </nav>
+      </header>
+    </div>
   );
 }
