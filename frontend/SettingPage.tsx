@@ -56,8 +56,8 @@ export default function SettingPage({
   const currentContent = MENU_CONTENT[selectedMenu];
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-6 py-12">
+    <div className="flex-1 bg-background text-foreground">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-6 py-12 sm:pr-20 lg:pr-6">
         <header className="flex items-center justify-between">
           <nav aria-label="관리자 홈 도구" className="flex items-center gap-4">
             <button
