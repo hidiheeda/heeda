@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { Mail, Menu } from "lucide-react";
 import { MailDialog } from "@/components/mail-dialog";
-import { SiteMenu } from "@/components/site-menu";
+import { SITE_GROUPS, SiteMenu } from "@/components/site-menu";
 
 type RemoteLink = {
   label: string;
@@ -41,6 +41,15 @@ const SOCIAL_LINKS: RemoteLink[] = [
     ),
   },
   {
+    label: "페이스북",
+    href: "https://www.facebook.com/profile.php?id=61597149578305",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </svg>
+    ),
+  },
+  {
     label: "링크드인",
     href: "https://www.linkedin.com",
     icon: (
@@ -61,8 +70,6 @@ const SOCIAL_LINKS: RemoteLink[] = [
     ),
   },
 ];
-
-const SITE_MENU_ID = "site-menu";
 
 const LINK_CLASS =
   "flex size-9 items-center justify-center rounded-xl text-foreground/75 transition-colors hover:bg-muted hover:text-foreground";
@@ -99,15 +106,23 @@ export function RemoteControl() {
       >
         <RemoteLinkList items={SOCIAL_LINKS} />
 
-        <button
-          type="button"
-          aria-label="AI·개발 사이트 메뉴"
-          title="AI·개발 사이트"
-          popoverTarget={SITE_MENU_ID}
-          className={`${LINK_CLASS} shrink-0 cursor-pointer`}
-        >
-          <Menu className="size-5 stroke-[1.75]" aria-hidden="true" />
-        </button>
+        <div className="flex flex-col items-center gap-1.5">
+          {SITE_GROUPS.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              aria-label={`${group.title} 메뉴`}
+              title={group.title}
+              popoverTarget={group.id}
+              className={`${LINK_CLASS} h-11 cursor-pointer flex-col gap-0.5`}
+            >
+              <Menu className="size-5 stroke-[1.75]" aria-hidden="true" />
+              <span className="text-[10px] leading-none font-semibold">
+                {group.shortLabel}
+              </span>
+            </button>
+          ))}
+        </div>
 
         <button
           type="button"
@@ -119,7 +134,9 @@ export function RemoteControl() {
           <Mail className="size-4 stroke-[1.75]" aria-hidden="true" />
         </button>
       </aside>
-      <SiteMenu id={SITE_MENU_ID} />
+      {SITE_GROUPS.map((group) => (
+        <SiteMenu key={group.id} group={group} />
+      ))}
       <MailDialog dialogRef={mailDialogRef} />
     </>
   );

@@ -13,9 +13,11 @@ import ollamaIcon from "@/assets/sites/ollama.svg";
 import openaiIcon from "@/assets/sites/openai.svg";
 import vercelIcon from "@/assets/sites/vercel.svg";
 
-const SITE_GROUPS = [
+export const SITE_GROUPS = [
   {
-    title: "AI 사이트",
+    id: "ai-menu",
+    shortLabel: "AI",
+    title: "AI 도구",
     sites: [
       { label: "ChatGPT", href: "https://chatgpt.com", icon: openaiIcon },
       { label: "Claude", href: "https://claude.ai", icon: claudeIcon },
@@ -27,7 +29,9 @@ const SITE_GROUPS = [
     ],
   },
   {
-    title: "개발 사이트",
+    id: "dev-menu",
+    shortLabel: "개발",
+    title: "개발 도구",
     sites: [
       { label: "GitHub", href: "https://github.com", icon: githubIcon },
       { label: "Cloudflare", href: "https://www.cloudflare.com", icon: cloudflareIcon },
@@ -40,38 +44,32 @@ const SITE_GROUPS = [
   },
 ];
 
-export function SiteMenu({ id }: { id: string }) {
+export function SiteMenu({ group }: { group: (typeof SITE_GROUPS)[number] }) {
   return (
     <nav
-      id={id}
+      id={group.id}
       popover="auto"
-      aria-label="사이트 바로가기"
-      className="fixed inset-y-0 right-20 left-auto my-auto h-fit max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-background p-3 text-foreground shadow-lg"
+      aria-label={group.title}
+      className="fixed inset-y-0 right-20 left-auto my-auto h-fit max-h-[calc(100dvh-2rem)] w-52 overflow-y-auto rounded-2xl border border-border bg-background p-3 text-foreground shadow-lg"
     >
-      <div className="grid grid-cols-2 gap-2">
-        {SITE_GROUPS.map((group) => (
-          <section key={group.title} className="w-44">
-            <h2 className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-              {group.title}
-            </h2>
-            <ul>
-              {group.sites.map((site) => (
-                <li key={site.label}>
-                  <a
-                    href={site.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted"
-                  >
-                    <img src={site.icon} alt="" className="size-5.5 rounded-sm object-contain" />
-                    {site.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+      <h2 className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+        {group.title}
+      </h2>
+      <ul>
+        {group.sites.map((site) => (
+          <li key={site.label}>
+            <a
+              href={site.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted"
+            >
+              <img src={site.icon} alt="" className="size-5.5 rounded-sm object-contain" />
+              {site.label}
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </nav>
   );
 }
