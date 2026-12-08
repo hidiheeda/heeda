@@ -98,87 +98,85 @@ function App() {
         }}
       />
 
-      {view === "admin" && (
-        <SettingPage
-          key={adminRefreshKey}
-          userEmail={userEmail}
-          bookmarked={bookmarked}
-          onGoHome={() => setView("main")}
-          onGoLogin={goLogin}
-          onRefresh={() => setAdminRefreshKey((prev) => prev + 1)}
-          onToggleBookmark={handleToggleBookmark}
-        />
-      )}
+      <div className="page-container flex flex-1 flex-col pb-8 sm:pb-4">
+        {view === "admin" && (
+          <SettingPage
+            key={adminRefreshKey}
+            userEmail={userEmail}
+            bookmarked={bookmarked}
+            onGoHome={() => setView("main")}
+            onGoLogin={goLogin}
+            onRefresh={() => setAdminRefreshKey((prev) => prev + 1)}
+            onToggleBookmark={handleToggleBookmark}
+          />
+        )}
 
-      {view === "titanic" && <TitanicPage />}
+        {view === "titanic" && <TitanicPage />}
 
-      {(view === "main" || view === "login") && (
-        <>
-          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-6 pb-4 sm:pr-20 xl:pr-6">
-            {view === "login" ? (
-              <main className="flex flex-1 items-center justify-center p-6 md:p-10">
-                <div className="w-full max-w-sm">
-                  <LoginForm
-                    onLogin={handleLogin}
-                    errorMessage={loginError}
-                    loading={loggingIn}
-                  />
-                </div>
-              </main>
-            ) : (
-              <main className="flex flex-1 flex-col gap-4 min-h-0">
-                <section
-                  aria-label="배너 영역"
-                  className="relative h-28 sm:h-32 w-full overflow-hidden border border-foreground/70 bg-background"
-                >
-                  <svg
-                    className="absolute inset-0 h-full w-full text-foreground/40"
-                    preserveAspectRatio="none"
-                    viewBox="0 0 100 100"
-                    aria-hidden="true"
-                  >
-                    <line
-                      x1="0"
-                      y1="0"
-                      x2="100"
-                      y2="100"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    <line
-                      x1="100"
-                      y1="0"
-                      x2="0"
-                      y2="100"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                </section>
+        {view === "login" && (
+          <main className="flex flex-1 items-center justify-center">
+            <div className="w-full max-w-md">
+              <LoginForm
+                onLogin={handleLogin}
+                errorMessage={loginError}
+                loading={loggingIn}
+              />
+            </div>
+          </main>
+        )}
 
-                <div className="grid flex-1 min-h-[380px] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4">
-                  <section
-                    aria-label="메인 영역"
-                    className="flex min-h-0 flex-col border border-foreground/70 bg-background p-4"
-                  >
-                    {loggedIn && <Chat />}
+        {view === "main" && (
+          <main className="flex flex-1 flex-col gap-4 min-h-0">
+            <section
+              aria-label="배너 영역"
+              className="relative h-28 sm:h-32 w-full overflow-hidden border border-foreground/70 bg-background"
+            >
+              <svg
+                className="absolute inset-0 h-full w-full text-foreground/40"
+                preserveAspectRatio="none"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+              >
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="100"
+                  y2="100"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <line
+                  x1="100"
+                  y1="0"
+                  x2="0"
+                  y2="100"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </section>
+
+            <div className="grid flex-1 min-h-[380px] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4">
+              <section
+                aria-label="메인 영역"
+                className="flex min-h-0 flex-col border border-foreground/70 bg-background p-4"
+              >
+                {loggedIn && <Chat />}
                    
-                  </section>
+              </section>
 
-                  <aside
-                    aria-label="사이드 영역"
-                    className="min-h-[200px] border border-foreground/70 bg-background"
-                  />
-                </div>
-              </main>
-            )}
-          </div>
+              <aside
+                aria-label="사이드 영역"
+                className="min-h-[200px] border border-foreground/70 bg-background"
+              />
+            </div>
+          </main>
+        )}
+      </div>
 
-          <footer className="h-10 w-full shrink-0 border-t border-foreground/70" />
-        </>
-      )}
+      <footer className="h-10 w-full shrink-0 border-t border-foreground/70" />
     </div>
   );
 }

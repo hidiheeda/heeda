@@ -64,22 +64,22 @@ export default function TitanicPage() {
       aria-label="타이타닉 페이지"
       className="flex-1 bg-background text-foreground"
     >
-      <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-24 sm:px-6 sm:pr-20 sm:pb-12 lg:pr-6">
+      <div className="flex flex-col gap-4">
         {/* F.G.O. Stuart, 1912, 퍼블릭 도메인 사진을 180x132 픽셀로 편집: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
         <img
           src={titanicHero}
           alt="픽셀 아트로 편집한 타이타닉호 사진"
           width={180}
           height={132}
-          className="mb-4 h-auto max-h-[75dvh] w-full rounded-2xl object-cover object-[50%_54%] [image-rendering:pixelated]"
+          className="h-auto max-h-[420px] w-full rounded-2xl object-cover object-[50%_54%] [image-rendering:pixelated]"
         />
         <section
           aria-labelledby="titanic-title"
-          className="rounded-2xl border border-border p-3 sm:p-5"
+          className="rounded-2xl border border-border p-4"
         >
           <header className="flex items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
-              <Ship className="size-7 shrink-0 stroke-[1.75]" aria-hidden="true" />
+              <Ship className="size-6 shrink-0 stroke-[1.5] text-foreground/80" aria-hidden="true" />
               <div>
                 <h1 id="titanic-title" className="text-lg font-bold break-keep sm:text-xl">
                   타이타닉 생존자 예측
@@ -94,7 +94,7 @@ export default function TitanicPage() {
             </span>
           </header>
 
-          <ol className="grid grid-cols-2 gap-2 py-5 text-sm sm:flex sm:justify-between">
+          <ol className="grid grid-cols-2 gap-2 py-4 text-sm sm:flex sm:justify-between">
             {STEPS.map((step, index) => (
               <li
                 key={step}
@@ -111,11 +111,11 @@ export default function TitanicPage() {
               데이터를 불러오지 못했습니다.
             </p>
           )}
-          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="flex flex-col justify-between gap-1 rounded-xl border border-border p-2.5"
+                className="flex flex-col justify-between gap-1 rounded-xl border border-border p-3"
               >
                 <dt className="text-sm break-keep text-foreground/80">{stat.label}</dt>
                 <dd className="text-lg font-bold">{stat.value}</dd>
@@ -123,7 +123,7 @@ export default function TitanicPage() {
             ))}
           </dl>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_2fr]">
             <section aria-labelledby="titanic-models" className={PANEL_CLASS}>
               <h2 id="titanic-models" className="font-semibold">
                 알고리즘 성능 비교
@@ -154,79 +154,81 @@ export default function TitanicPage() {
               <p className="mt-1 text-sm text-foreground/80">
                 내가 타이타닉에 탑승했다면?
               </p>
-              <div className="mt-3">
-                <PassengerAvatar sex={sex} ageGroup={ageGroup} pclass={pclass} fate={fate} />
-              </div>
-              {/* 백엔드 연동 전이라 예시 규칙으로 결과를 정합니다. 입력을 바꾸면 결과를 지웁니다. */}
-              <form
-                onChange={() => setFate(null)}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  setFate(getExampleFate(sex, ageGroup, pclass));
-                }}
-                className="mt-3 flex flex-col gap-2.5 text-sm"
-              >
-                <label className="flex flex-col gap-1.5">
-                  성별
-                  <select
-                    name="sex"
-                    value={sex}
-                    onChange={(event) => setSex(event.target.value as Sex)}
-                    className={CONTROL_CLASS}
-                  >
-                    <option value="female">여성</option>
-                    <option value="male">남성</option>
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  나이
-                  <input
-                    name="age"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={age}
-                    onChange={(event) => setAge(event.target.value)}
-                    required
-                    className={CONTROL_CLASS}
-                  />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  객실 등급
-                  <select
-                    name="pclass"
-                    value={pclass}
-                    onChange={(event) => setPclass(event.target.value as Pclass)}
-                    className={CONTROL_CLASS}
-                  >
-                    <option value="1">1등석</option>
-                    <option value="2">2등석</option>
-                    <option value="3">3등석</option>
-                  </select>
-                </label>
-                <button
-                  type="submit"
-                  className="h-11 cursor-pointer rounded-lg bg-slate-700 text-base font-medium text-white transition-colors hover:bg-slate-600"
+              <div className="mt-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
+                <div>
+                  <PassengerAvatar sex={sex} ageGroup={ageGroup} pclass={pclass} fate={fate} />
+                </div>
+                {/* 백엔드 연동 전이라 예시 규칙으로 결과를 정합니다. 입력을 바꾸면 결과를 지웁니다. */}
+                <form
+                  onChange={() => setFate(null)}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setFate(getExampleFate(sex, ageGroup, pclass));
+                  }}
+                  className="flex flex-col gap-2.5 text-sm sm:row-span-2"
                 >
-                  생존 예측하기
-                </button>
-              </form>
-              <div
-                aria-live="polite"
-                className="mt-2.5 rounded-lg border border-border p-2.5 text-center"
-              >
-                <p className="text-sm text-foreground/80">예측 결과 예시</p>
-                <p
-                  className={`text-2xl font-bold ${
-                    fate === "생존"
-                      ? "text-green-600 dark:text-green-500"
-                      : fate === "사망"
-                        ? "text-red-600 dark:text-red-400"
-                        : "text-foreground/50"
-                  }`}
+                  <label className="flex flex-col gap-1.5">
+                    성별
+                    <select
+                      name="sex"
+                      value={sex}
+                      onChange={(event) => setSex(event.target.value as Sex)}
+                      className={CONTROL_CLASS}
+                    >
+                      <option value="female">여성</option>
+                      <option value="male">남성</option>
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    나이
+                    <input
+                      name="age"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={age}
+                      onChange={(event) => setAge(event.target.value)}
+                      required
+                      className={CONTROL_CLASS}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    객실 등급
+                    <select
+                      name="pclass"
+                      value={pclass}
+                      onChange={(event) => setPclass(event.target.value as Pclass)}
+                      className={CONTROL_CLASS}
+                    >
+                      <option value="1">1등석</option>
+                      <option value="2">2등석</option>
+                      <option value="3">3등석</option>
+                    </select>
+                  </label>
+                  <button
+                    type="submit"
+                    className="mt-auto h-11 cursor-pointer rounded-lg bg-slate-700 text-base font-medium text-white transition-colors hover:bg-slate-600"
+                  >
+                    생존 예측하기
+                  </button>
+                </form>
+                <div
+                  aria-live="polite"
+                  className="flex flex-col justify-center rounded-lg border border-border p-2.5 text-center"
                 >
-                  {fate ?? "?"}
-                </p>
+                  <p className="text-sm text-foreground/80">예측 결과 예시</p>
+                  <p
+                    className={`text-2xl font-bold ${
+                      fate === "생존"
+                        ? "text-green-600 dark:text-green-500"
+                        : fate === "사망"
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-foreground/50"
+                    }`}
+                  >
+                    {fate ?? "?"}
+                  </p>
+                </div>
               </div>
             </section>
           </div>

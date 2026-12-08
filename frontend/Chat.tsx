@@ -82,7 +82,7 @@ export default function Chat() {
         {sending && <p>희다가 답변을 준비하고 있습니다.</p>}
       </section>
       <form onSubmit={sendQuestion} style={{ display: "flex", alignItems: "center", gap: 8, paddingBlock: 8 }}>
-        <label htmlFor="question">질문</label>
+        <label htmlFor="question" className="max-sm:sr-only">질문</label>
         <input
           id="question"
           placeholder="한국 수도는 어디야?"

@@ -28,9 +28,9 @@ export function ThemeToggle() {
       className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border transition-colors hover:bg-muted"
     >
       {dark ? (
-        <Sun className="size-4 stroke-[1.75]" aria-hidden="true" />
+        <Sun className="size-5 stroke-[1.75]" aria-hidden="true" />
       ) : (
-        <Moon className="size-4 stroke-[1.75]" aria-hidden="true" />
+        <Moon className="size-5 stroke-[1.75]" aria-hidden="true" />
       )}
     </button>
   );
