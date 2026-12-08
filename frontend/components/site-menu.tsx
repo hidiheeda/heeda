@@ -1,4 +1,4 @@
-import { Bot, CodeXml } from "lucide-react";
+import { BookA, Bot, CodeXml } from "lucide-react";
 import awsIcon from "@/assets/sites/aws.svg";
 import claudeIcon from "@/assets/sites/claude.svg";
 import cloudflareIcon from "@/assets/sites/cloudflare.svg";
@@ -9,9 +9,13 @@ import grokIcon from "@/assets/sites/grok.svg";
 import higgsfieldIcon from "@/assets/sites/higgsfield.png";
 import huggingfaceIcon from "@/assets/sites/huggingface.svg";
 import kubernetesIcon from "@/assets/sites/kubernetes.svg";
+import naverDictIcon from "@/assets/sites/naver-dict.png";
 import neonIcon from "@/assets/sites/neon.svg";
+import oedIcon from "@/assets/sites/oed.png";
 import ollamaIcon from "@/assets/sites/ollama.svg";
 import openaiIcon from "@/assets/sites/openai.svg";
+import stdictIcon from "@/assets/sites/stdict.ico";
+import supabaseIcon from "@/assets/sites/supabase.svg";
 import vercelIcon from "@/assets/sites/vercel.svg";
 
 export const SITE_GROUPS = [
@@ -40,9 +44,21 @@ export const SITE_GROUPS = [
       { label: "Cloudflare", href: "https://www.cloudflare.com", icon: cloudflareIcon },
       { label: "Vercel", href: "https://vercel.com", icon: vercelIcon },
       { label: "Neon", href: "https://neon.com", icon: neonIcon },
+      { label: "Supabase", href: "https://supabase.com", icon: supabaseIcon },
       { label: "Docker", href: "https://www.docker.com", icon: dockerIcon },
       { label: "Kubernetes", href: "https://kubernetes.io", icon: kubernetesIcon },
       { label: "AWS", href: "https://aws.amazon.com", icon: awsIcon },
+    ],
+  },
+  {
+    id: "dict-menu",
+    shortLabel: "사전",
+    Icon: BookA,
+    title: "사전",
+    sites: [
+      { label: "표준국어대사전", href: "https://kdict.korean.go.kr/standard/main/main.do", icon: stdictIcon },
+      { label: "네이버사전", href: "https://dict.naver.com", icon: naverDictIcon },
+      { label: "옥스퍼드영어사전", href: "https://www.oed.com", icon: oedIcon },
     ],
   },
 ];
