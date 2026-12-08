@@ -131,12 +131,9 @@ export function RemoteControl() {
               aria-label={`${group.title} 메뉴`}
               title={group.title}
               popoverTarget={group.id}
-              className={`${LINK_CLASS} h-11 cursor-pointer flex-col gap-0.5`}
+              className={`${LINK_CLASS} cursor-pointer`}
             >
-              <group.Icon className="size-5 stroke-[1.75]" aria-hidden="true" />
-              <span className="text-[10px] leading-none font-semibold">
-                {group.shortLabel}
-              </span>
+              <group.Icon className="size-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           ))}
         </div>

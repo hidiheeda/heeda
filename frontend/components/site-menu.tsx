@@ -22,7 +22,6 @@ import vercelIcon from "@/assets/sites/vercel.svg";
 export const SITE_GROUPS = [
   {
     id: "ai-menu",
-    shortLabel: "AI",
     Icon: Bot,
     title: "AI 도구",
     sites: [
@@ -37,7 +36,6 @@ export const SITE_GROUPS = [
   },
   {
     id: "dev-menu",
-    shortLabel: "개발",
     Icon: CodeXml,
     title: "개발 도구",
     sites: [
@@ -54,7 +52,6 @@ export const SITE_GROUPS = [
   },
   {
     id: "dict-menu",
-    shortLabel: "사전",
     Icon: BookA,
     title: "사전",
     sites: [
