@@ -30,16 +30,15 @@ export default function TitanicPage() {
       aria-label="타이타닉 페이지"
       className="flex-1 bg-background text-foreground"
     >
-      {/* F.G.O. Stuart, 1912, 퍼블릭 도메인: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
-      <img
-        src={titanicHero}
-        alt="1912년 4월 10일 사우샘프턴을 떠나는 타이타닉호"
-        width={1920}
-        height={1412}
-        className="h-auto max-h-[75dvh] w-full object-cover object-[50%_54%]"
-      />
-
-      <div className="mx-auto w-full max-w-3xl px-4 pt-8 pb-24 sm:px-6 sm:pr-20 sm:pb-12 lg:pr-6">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-24 sm:px-6 sm:pr-20 sm:pb-12 lg:pr-6">
+        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
+        <img
+          src={titanicHero}
+          alt="1912년 4월 10일 사우샘프턴을 떠나는 타이타닉호"
+          width={1440}
+          height={1059}
+          className="mb-4 h-auto max-h-[75dvh] w-full rounded-2xl object-cover object-[50%_54%]"
+        />
         <section
           aria-labelledby="titanic-title"
           className="rounded-2xl border border-border p-3 sm:p-5"
