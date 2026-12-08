@@ -6,6 +6,7 @@ import { RemoteControl } from "@/components/remote-control";
 import "./index.css";
 import Chat from "./Chat";
 import SettingPage from "./SettingPage";
+import TitanicPage from "./TitanicPage";
 
 type View = "main" | "login" | "admin" | "titanic";
 
@@ -109,9 +110,7 @@ function App() {
         />
       )}
 
-      {view === "titanic" && (
-        <main className="flex-1" aria-label="타이타닉 페이지" />
-      )}
+      {view === "titanic" && <TitanicPage />}
 
       {(view === "main" || view === "login") && (
         <>
