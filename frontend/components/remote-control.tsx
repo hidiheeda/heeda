@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react";
-import { Mail } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { LayoutGrid, Mail, X } from "lucide-react";
 import { MailDialog } from "@/components/mail-dialog";
 import { SITE_GROUPS, SiteMenu } from "@/components/site-menu";
 
@@ -97,12 +97,29 @@ function RemoteLinkList({ items }: { items: RemoteLink[] }) {
 
 export function RemoteControl() {
   const mailDialogRef = useRef<HTMLDialogElement>(null);
+  // 좁은 화면(폰)에서만 쓰는 펼침 상태. sm 이상에서는 항상 보입니다.
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <>
+      <button
+        type="button"
+        aria-label={mobileOpen ? "리모콘 닫기" : "리모콘 열기"}
+        aria-expanded={mobileOpen}
+        aria-controls="remote-control"
+        onClick={() => setMobileOpen((prev) => !prev)}
+        className="fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border border-border bg-background shadow-lg sm:hidden"
+      >
+        {mobileOpen ? (
+          <X className="size-5 stroke-[1.75]" aria-hidden="true" />
+        ) : (
+          <LayoutGrid className="size-5 stroke-[1.75]" aria-hidden="true" />
+        )}
+      </button>
       <aside
+        id="remote-control"
         aria-label="빠른 링크 리모콘"
-        className="fixed top-20 right-4 bottom-14 z-40 hidden flex-col items-center justify-between gap-4 overflow-y-auto [scrollbar-width:none] rounded-2xl border border-border bg-background/95 px-1.5 py-3 shadow-sm backdrop-blur sm:flex"
+        className={`${mobileOpen ? "flex" : "hidden"} fixed right-4 bottom-20 z-40 max-h-[calc(100dvh-6rem)] flex-col items-center justify-between gap-4 overflow-y-auto [scrollbar-width:none] rounded-2xl border border-border bg-background/95 px-1.5 py-3 shadow-sm backdrop-blur sm:top-20 sm:bottom-14 sm:flex sm:max-h-none`}
       >
         <RemoteLinkList items={SOCIAL_LINKS} />
 
