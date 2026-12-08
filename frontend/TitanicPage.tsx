@@ -30,20 +30,14 @@ export default function TitanicPage() {
       aria-label="타이타닉 페이지"
       className="dark flex-1 bg-background text-foreground scheme-dark"
     >
-      <section aria-label="타이타닉 히어로" className="relative overflow-hidden bg-black">
-        <img
-          src={titanicHero}
-          alt=""
-          className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl"
-        />
-        <img
-          src={titanicHero}
-          alt="영화 타이타닉 포스터"
-          width={800}
-          height={840}
-          className="relative mx-auto h-auto w-full sm:h-[min(75dvh,840px)] sm:w-auto"
-        />
-      </section>
+      {/* F.G.O. Stuart, 1912, 퍼블릭 도메인: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
+      <img
+        src={titanicHero}
+        alt="1912년 4월 10일 사우샘프턴을 떠나는 타이타닉호"
+        width={1920}
+        height={1412}
+        className="h-auto max-h-[75dvh] w-full object-cover object-[50%_54%]"
+      />
 
       <div className="mx-auto w-full max-w-3xl px-4 pt-8 pb-24 sm:px-6 sm:pr-20 sm:pb-12 lg:pr-6">
         <section
@@ -54,7 +48,7 @@ export default function TitanicPage() {
             <div className="flex items-center gap-2.5">
               <Ship className="size-7 shrink-0 stroke-[1.75]" aria-hidden="true" />
               <div>
-                <h1 id="titanic-title" className="text-lg font-bold sm:text-xl">
+                <h1 id="titanic-title" className="text-lg font-bold break-keep sm:text-xl">
                   타이타닉 생존자 예측
                 </h1>
                 <p className="text-xs text-foreground/80 sm:text-sm">
