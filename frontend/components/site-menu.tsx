@@ -19,6 +19,16 @@ import stdictIcon from "@/assets/sites/stdict.ico";
 import supabaseIcon from "@/assets/sites/supabase.svg";
 import vercelIcon from "@/assets/sites/vercel.svg";
 
+// 검은색 로고는 다크모드에서 밝게 반전합니다. (hue-rotate는 AWS의 주황색 유지용)
+const BLACK_ICONS = [
+  openaiIcon,
+  grokIcon,
+  ollamaIcon,
+  githubIcon,
+  vercelIcon,
+  awsIcon,
+];
+
 export const SITE_GROUPS = [
   {
     id: "ai-menu",
@@ -82,7 +92,13 @@ export function SiteMenu({ group }: { group: (typeof SITE_GROUPS)[number] }) {
               rel="noopener noreferrer"
               className="flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted"
             >
-              <img src={site.icon} alt="" className="size-5.5 rounded-sm object-contain" />
+              <img
+                src={site.icon}
+                alt=""
+                className={`size-5.5 rounded-sm object-contain ${
+                  BLACK_ICONS.includes(site.icon) ? "dark:hue-rotate-180 dark:invert" : ""
+                }`}
+              />
               {site.label}
             </a>
           </li>

@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>희다</title>
+    <script>
+      // 기본은 라이트모드. 다크모드를 저장한 경우에만 첫 화면부터 적용합니다.
+      try {
+        if (localStorage.getItem("heeda_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

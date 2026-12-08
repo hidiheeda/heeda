@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Home, Search, User } from "lucide-react";
 import titanicIcon from "@/assets/titanic-icon.png";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 type NavBarProps = {
@@ -28,7 +29,7 @@ export function NavBar({
       <header className="fixed inset-x-0 top-0 z-30 h-[85px] bg-background">
         <nav
           aria-label="주요 메뉴"
-          className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-5 sm:gap-4 sm:pl-6 sm:pr-20 xl:pr-6"
+          className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-5 max-[359px]:px-3 sm:gap-4 sm:pl-6 sm:pr-20 xl:pr-6"
         >
           <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
             <button
@@ -39,7 +40,7 @@ export function NavBar({
             >
               <Home className="size-6 stroke-[1.75]" />
             </button>
-            <span className="text-sm font-medium">희다</span>
+            <span className="text-sm font-medium max-[359px]:hidden">희다</span>
             <button
               type="button"
               aria-label="타이타닉"
@@ -49,7 +50,7 @@ export function NavBar({
               <img
                 src={titanicIcon}
                 alt="타이타닉"
-                className="size-6 object-contain"
+                className="size-6 object-contain dark:invert"
               />
               <span className="mt-0.5 text-[9px] font-medium">타이타닉</span>
             </button>
@@ -95,6 +96,7 @@ export function NavBar({
                 로그인
               </Button>
             )}
+            <ThemeToggle />
           </div>
         </nav>
       </header>

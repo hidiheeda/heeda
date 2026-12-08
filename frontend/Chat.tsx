@@ -69,7 +69,7 @@ export default function Chat() {
                 width: "fit-content",
                 maxWidth: "80%",
                 marginLeft: "auto",
-                background: "#edf2f7",
+                background: "var(--muted)",
                 borderRadius: 12,
                 padding: "8px 12px",
               }),

@@ -28,7 +28,7 @@ export default function TitanicPage() {
   return (
     <main
       aria-label="타이타닉 페이지"
-      className="dark flex-1 bg-background text-foreground scheme-dark"
+      className="flex-1 bg-background text-foreground"
     >
       {/* F.G.O. Stuart, 1912, 퍼블릭 도메인: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
       <img
@@ -157,7 +157,7 @@ export default function TitanicPage() {
               </form>
               <div className="mt-2.5 rounded-lg border border-border p-2.5 text-center">
                 <p className="text-sm text-foreground/80">예측 결과 예시</p>
-                <p className="text-2xl font-bold text-green-500">{EXAMPLE_RESULT}</p>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-500">{EXAMPLE_RESULT}</p>
               </div>
             </section>
           </div>
