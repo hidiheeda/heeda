@@ -9,6 +9,7 @@ import grokIcon from "@/assets/sites/grok.svg";
 import higgsfieldIcon from "@/assets/sites/higgsfield.png";
 import huggingfaceIcon from "@/assets/sites/huggingface.svg";
 import kubernetesIcon from "@/assets/sites/kubernetes.svg";
+import langcookIcon from "@/assets/sites/langcook.svg";
 import naverDictIcon from "@/assets/sites/naver-dict.png";
 import neonIcon from "@/assets/sites/neon.svg";
 import oedIcon from "@/assets/sites/oed.png";
@@ -48,6 +49,7 @@ export const SITE_GROUPS = [
       { label: "Docker", href: "https://www.docker.com", icon: dockerIcon },
       { label: "Kubernetes", href: "https://kubernetes.io", icon: kubernetesIcon },
       { label: "AWS", href: "https://aws.amazon.com", icon: awsIcon },
+      { label: "LangCook", href: "https://langcook.com/", icon: langcookIcon },
     ],
   },
   {
