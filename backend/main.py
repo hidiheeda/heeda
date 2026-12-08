@@ -11,6 +11,8 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from titanic.controller.titanic_controller import router as titanic_router
+
 load_dotenv(Path(__file__).with_name(".env"))
 # .env는 Git에 포함되므로 메일 비밀번호는 Git에서 제외된 .env.local에 둡니다.
 load_dotenv(Path(__file__).with_name(".env.local"))
@@ -220,5 +222,6 @@ def chat(data: Question):
     return {"answer": "해당 정보가 없습니다."}
 
 
+router.include_router(titanic_router)
 app.include_router(router)
 app.include_router(router, prefix="/api")

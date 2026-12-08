@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Ship } from "lucide-react";
 import titanicHero from "./assets/titanic-hero.png";
 import {
@@ -11,14 +11,9 @@ import {
 
 const STEPS = ["데이터 탐색", "전처리", "모델 학습", "생존 예측"];
 
-// 아래 값은 모두 더미입니다. 백엔드 연동 시 API 응답으로 교체합니다.
-const STATS = [
-  { label: "학습 데이터", value: "891명" },
-  { label: "테스트 데이터", value: "418명" },
-  { label: "학습 데이터 생존자", value: "342명" },
-  { label: "학습 데이터 생존율", value: "38.4%" },
-];
+type Stat = { label: string; value: number };
 
+// 아래 값은 더미입니다. 백엔드 연동 시 API 응답으로 교체합니다.
 const MODELS = [
   { name: "Logistic Regression", accuracy: 79 },
   { name: "Decision Tree", accuracy: 77 },
@@ -46,7 +41,23 @@ export default function TitanicPage() {
   const [age, setAge] = useState("25");
   const [pclass, setPclass] = useState<Pclass>("1");
   const [fate, setFate] = useState<Fate | null>(null);
+  const [stats, setStats] = useState<Stat[]>([]);
+  const [statsFailed, setStatsFailed] = useState(false);
   const ageGroup = getAgeGroup(age);
+
+  useEffect(() => {
+    async function loadStats() {
+      try {
+        const response = await fetch("/api/titanic");
+        const data: { stats?: Stat[] } = await response.json();
+        if (!response.ok || !Array.isArray(data.stats)) throw new Error();
+        setStats(data.stats);
+      } catch {
+        setStatsFailed(true);
+      }
+    }
+    void loadStats();
+  }, []);
 
   return (
     <main
@@ -95,8 +106,13 @@ export default function TitanicPage() {
             ))}
           </ol>
 
+          {statsFailed && (
+            <p role="alert" className="text-sm text-destructive">
+              데이터를 불러오지 못했습니다.
+            </p>
+          )}
           <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {STATS.map((stat) => (
+            {stats.map((stat) => (
               <div
                 key={stat.label}
                 className="flex flex-col justify-between gap-1 rounded-xl border border-border p-2.5"
