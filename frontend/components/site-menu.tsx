@@ -1,3 +1,4 @@
+import { Bot, CodeXml } from "lucide-react";
 import awsIcon from "@/assets/sites/aws.svg";
 import claudeIcon from "@/assets/sites/claude.svg";
 import cloudflareIcon from "@/assets/sites/cloudflare.svg";
@@ -17,6 +18,7 @@ export const SITE_GROUPS = [
   {
     id: "ai-menu",
     shortLabel: "AI",
+    Icon: Bot,
     title: "AI 도구",
     sites: [
       { label: "ChatGPT", href: "https://chatgpt.com", icon: openaiIcon },
@@ -31,6 +33,7 @@ export const SITE_GROUPS = [
   {
     id: "dev-menu",
     shortLabel: "개발",
+    Icon: CodeXml,
     title: "개발 도구",
     sites: [
       { label: "GitHub", href: "https://github.com", icon: githubIcon },

@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { Mail, Menu } from "lucide-react";
+import { Mail } from "lucide-react";
 import { MailDialog } from "@/components/mail-dialog";
 import { SITE_GROUPS, SiteMenu } from "@/components/site-menu";
 
@@ -116,7 +116,7 @@ export function RemoteControl() {
               popoverTarget={group.id}
               className={`${LINK_CLASS} h-11 cursor-pointer flex-col gap-0.5`}
             >
-              <Menu className="size-5 stroke-[1.75]" aria-hidden="true" />
+              <group.Icon className="size-5 stroke-[1.75]" aria-hidden="true" />
               <span className="text-[10px] leading-none font-semibold">
                 {group.shortLabel}
               </span>
