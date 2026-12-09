@@ -11,7 +11,13 @@ import {
 
 const STEPS = ["데이터 탐색", "전처리", "모델 학습", "생존 예측"];
 
-type Stat = { label: string; value: number };
+type Stat = { label: string; value: number | string };
+type TitanicData = {
+  count: number;
+  test_count: number;
+  survivor_count: number;
+  survival_rate: number;
+};
 
 // 아래 값은 더미입니다. 백엔드 연동 시 API 응답으로 교체합니다.
 const MODELS = [
@@ -49,9 +55,14 @@ export default function TitanicPage() {
     async function loadStats() {
       try {
         const response = await fetch("/api/titanic");
-        const data: { stats?: Stat[] } = await response.json();
-        if (!response.ok || !Array.isArray(data.stats)) throw new Error();
-        setStats(data.stats);
+        if (!response.ok) throw new Error();
+        const data: TitanicData = await response.json();
+        setStats([
+          { label: "학습 데이터", value: data.count },
+          { label: "테스트 데이터", value: data.test_count },
+          { label: "학습 데이터 생존자", value: data.survivor_count },
+          { label: "학습 데이터 생존율", value: `${data.survival_rate}%` },
+        ]);
       } catch {
         setStatsFailed(true);
       }
@@ -65,13 +76,13 @@ export default function TitanicPage() {
       className="flex-1 bg-background text-foreground"
     >
       <div className="flex flex-col gap-4">
-        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인 사진을 180x132 픽셀로 편집: commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
+        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인 사진에서 배만 오려 240x105 픽셀로 편집(배경 투명): commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
         <img
           src={titanicHero}
           alt="픽셀 아트로 편집한 타이타닉호 사진"
-          width={180}
-          height={132}
-          className="h-auto max-h-[420px] w-full rounded-2xl object-cover object-[50%_54%] [image-rendering:pixelated]"
+          width={240}
+          height={105}
+          className="h-auto w-full [image-rendering:pixelated]"
         />
         <section
           aria-labelledby="titanic-title"

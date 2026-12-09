@@ -1,5 +1,6 @@
 from datetime import datetime
 from email.message import EmailMessage
+import logging
 import os
 from pathlib import Path
 import re
@@ -12,6 +13,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from titanic.controller.titanic_controller import router as titanic_router
+
+# 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
+logging.basicConfig()
+logging.getLogger("titanic").setLevel(logging.INFO)
 
 load_dotenv(Path(__file__).with_name(".env"))
 # .env는 Git에 포함되므로 메일 비밀번호는 Git에서 제외된 .env.local에 둡니다.

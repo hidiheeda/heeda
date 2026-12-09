@@ -1,14 +1,21 @@
 from fastapi import APIRouter
 
+from titanic.service.titanic_service import TitanicService
+
 router = APIRouter()
 
 @router.get("/titanic")
 async def get_titanic():
-    return {
-        "stats": [
-            {"label": "학습 데이터", "value": 0},
-            {"label": "테스트 데이터", "value": 0},
-            {"label": "학습 데이터 생존자", "value": 0},
-            {"label": "학습 데이터 생존율", "value": 0},
-        ]
-    }
+    return TitanicService.extract_train_data()
+
+
+if __name__ == "__main__":
+    import logging
+
+    import uvicorn
+    from fastapi import FastAPI
+
+    logging.basicConfig(level=logging.INFO)
+    app = FastAPI()
+    app.include_router(router)
+    uvicorn.run(app)

@@ -6,9 +6,10 @@ import { RemoteControl } from "@/components/remote-control";
 import "./index.css";
 import Chat from "./Chat";
 import SettingPage from "./SettingPage";
+import SajuPage from "./SajuPage";
 import TitanicPage from "./TitanicPage";
 
-type View = "main" | "login" | "admin" | "titanic";
+type View = "main" | "login" | "admin" | "titanic" | "saju";
 
 const BOOKMARK_STORAGE_KEY = "heeda_admin_bookmarked";
 
@@ -89,6 +90,7 @@ function App() {
         loggedIn={loggedIn}
         onGoHome={() => setView("main")}
         onGoTitanic={() => setView("titanic")}
+        onGoSaju={() => setView("saju")}
         onGoAdmin={() => setView("admin")}
         onGoLogin={goLogin}
         onLogout={() => {
@@ -112,6 +114,8 @@ function App() {
         )}
 
         {view === "titanic" && <TitanicPage />}
+
+        {view === "saju" && <SajuPage />}
 
         {view === "login" && (
           <main className="flex flex-1 items-center justify-center">
