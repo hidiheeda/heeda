@@ -3,9 +3,8 @@ name: heeda-back
 description: 백엔드 서버 실행 명령
 ---
 ```
-cd backend
-conda init powershell
-& "$(conda info --base)\shell\condabin\conda-hook.ps1"
+cd C:\Users\hi\Documents\heeda\backend
+& "C:\Users\hi\anaconda3\shell\condabin\conda-hook.ps1"
 conda activate venv
 conda env list
 python -m pip install -r requirements.txt
@@ -13,6 +12,8 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload --env-file .env
 ```
 
 ## 필수 규칙 (must)
+- conda hook은 위의 절대경로로 불러온다. `conda init`이나 `$(conda info --base)`처럼 conda가 PATH에 있어야 하는 명령은 쓰지 않는다(PATH에 없으면 "conda is not recognized" 에러가 난다).
+- PowerShell 호출마다 셸 상태가 초기화되므로, uvicorn 백그라운드 실행 명령에도 `cd`, conda hook, `conda activate venv`를 같은 명령 안에 함께 넣는다.
 - 반드시 PowerShell에서 실행한다. bash, cmd 문법으로 바꾸지 않는다.
 - 반드시 프로젝트 루트에서 시작해 backend 디렉터리로 이동한 뒤 실행한다. backend 폴더, requirements.txt, main.py 중 하나라도 없으면 즉시 멈추고 보고한다.
 - 명령을 위 순서대로 실행한다. 순서를 바꾸거나 단계를 건너뛰지 않는다.

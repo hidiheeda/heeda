@@ -1,4 +1,9 @@
+"use client";
+
+import Image from "next/image";
 import { BookA, Bot, CodeXml } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import awsIcon from "@/assets/sites/aws.svg";
 import claudeIcon from "@/assets/sites/claude.svg";
 import cloudflareIcon from "@/assets/sites/cloudflare.svg";
@@ -13,6 +18,7 @@ import langcookIcon from "@/assets/sites/langcook.svg";
 import naebiseoIcon from "@/assets/sites/naebiseo.svg";
 import naverDictIcon from "@/assets/sites/naver-dict.png";
 import neonIcon from "@/assets/sites/neon.svg";
+import nextjsIcon from "@/assets/sites/nextjs.svg";
 import oedIcon from "@/assets/sites/oed.png";
 import ollamaIcon from "@/assets/sites/ollama.svg";
 import openaiIcon from "@/assets/sites/openai.svg";
@@ -27,6 +33,7 @@ const BLACK_ICONS = [
   ollamaIcon,
   githubIcon,
   vercelIcon,
+  nextjsIcon,
   awsIcon,
 ];
 
@@ -53,6 +60,7 @@ export const SITE_GROUPS = [
       { label: "GitHub", href: "https://github.com", icon: githubIcon },
       { label: "Cloudflare", href: "https://www.cloudflare.com", icon: cloudflareIcon },
       { label: "Vercel", href: "https://vercel.com", icon: vercelIcon },
+      { label: "Next.js", href: "https://nextjs.org/", icon: nextjsIcon },
       { label: "Neon", href: "https://neon.com", icon: neonIcon },
       { label: "Supabase", href: "https://supabase.com", icon: supabaseIcon },
       { label: "Docker", href: "https://www.docker.com", icon: dockerIcon },
@@ -74,38 +82,54 @@ export const SITE_GROUPS = [
   },
 ];
 
-export function SiteMenu({ group }: { group: (typeof SITE_GROUPS)[number] }) {
+// 리모콘 버튼을 누르면 옆으로 사이트 목록이 열립니다.
+export function SiteMenu({
+  group,
+  triggerClassName,
+}: {
+  group: (typeof SITE_GROUPS)[number];
+  triggerClassName: string;
+}) {
   return (
-    <nav
-      id={group.id}
-      popover="auto"
-      aria-label={group.title}
-      className="fixed inset-y-0 right-20 left-auto my-auto h-fit max-h-[calc(100dvh-2rem)] w-52 overflow-y-auto rounded-2xl border border-border bg-background p-3 text-foreground shadow-lg"
-    >
-      <h2 className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-        {group.title}
-      </h2>
-      <ul>
-        {group.sites.map((site) => (
-          <li key={site.label}>
-            <a
-              href={site.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted"
-            >
-              <img
-                src={site.icon}
-                alt=""
-                className={`size-5.5 rounded-sm object-contain ${
-                  BLACK_ICONS.includes(site.icon) ? "dark:hue-rotate-180 dark:invert" : ""
-                }`}
-              />
-              {site.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Popover>
+      <PopoverTrigger
+        aria-label={`${group.title} 메뉴`}
+        title={group.title}
+        className={triggerClassName}
+      >
+        <group.Icon className="size-5 stroke-[1.75]" aria-hidden="true" />
+      </PopoverTrigger>
+      <PopoverContent side="left" sideOffset={12} className="w-52 gap-0 p-3">
+        <nav aria-label={group.title}>
+          <h2 className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+            {group.title}
+          </h2>
+          <ul>
+            {group.sites.map((site) => (
+              <li key={site.label}>
+                <a
+                  href={site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-muted"
+                >
+                  <Image
+                    src={site.icon}
+                    alt=""
+                    width={22}
+                    height={22}
+                    className={cn(
+                      "size-5.5 rounded-sm object-contain",
+                      BLACK_ICONS.includes(site.icon) && "dark:hue-rotate-180 dark:invert",
+                    )}
+                  />
+                  {site.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PopoverContent>
+    </Popover>
   );
 }

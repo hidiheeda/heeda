@@ -1,4 +1,4 @@
-import { YinYangIcon } from "./components/yin-yang-icon";
+import { YinYangIcon } from "@/components/yin-yang-icon";
 
 export default function SajuPage() {
   return (

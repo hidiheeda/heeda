@@ -1,11 +1,19 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuthStore } from "@/lib/stores";
 
 type Message = { role: string; text: string };
 
 type ChatResponse = { answer: string };
 
-export default function Chat() {
+// 로그인한 경우에만 보입니다.
+export function Chat() {
+  const loggedIn = useAuthStore((state) => state.loggedIn);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
@@ -49,6 +57,8 @@ export default function Chat() {
     }
   }
 
+  if (!loggedIn) return null;
+
   return (
     <>
       <section
@@ -81,19 +91,19 @@ export default function Chat() {
         ))}
         {sending && <p>희다가 답변을 준비하고 있습니다.</p>}
       </section>
-      <form onSubmit={sendQuestion} style={{ display: "flex", alignItems: "center", gap: 8, paddingBlock: 8 }}>
-        <label htmlFor="question" className="max-sm:sr-only">질문</label>
-        <input
+      <form onSubmit={sendQuestion} className="flex items-center gap-2 py-2">
+        <Label htmlFor="question" className="max-sm:sr-only">질문</Label>
+        <Input
           id="question"
           placeholder="한국 수도는 어디야?"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           required
-          style={{ flex: 1, minWidth: 0 }}
+          className="min-w-0 flex-1"
         />
-        <button disabled={sending} type="submit">
+        <Button disabled={sending} type="submit">
           {sending ? "응답 대기 중" : "보내기"}
-        </button>
+        </Button>
       </form>
     </>
   );

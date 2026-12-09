@@ -1,4 +1,6 @@
-import { useRef, useState, type ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { LayoutGrid, Mail, X } from "lucide-react";
 import { MailDialog } from "@/components/mail-dialog";
 import { SITE_GROUPS, SiteMenu } from "@/components/site-menu";
@@ -96,7 +98,7 @@ function RemoteLinkList({ items }: { items: RemoteLink[] }) {
 }
 
 export function RemoteControl() {
-  const mailDialogRef = useRef<HTMLDialogElement>(null);
+  const [mailOpen, setMailOpen] = useState(false);
   // 좁은 화면(폰)에서만 쓰는 펼침 상태. sm 이상에서는 항상 보입니다.
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -125,16 +127,7 @@ export function RemoteControl() {
 
         <div className="flex flex-col items-center gap-1.5">
           {SITE_GROUPS.map((group) => (
-            <button
-              key={group.id}
-              type="button"
-              aria-label={`${group.title} 메뉴`}
-              title={group.title}
-              popoverTarget={group.id}
-              className={`${LINK_CLASS} cursor-pointer`}
-            >
-              <group.Icon className="size-5 stroke-[1.75]" aria-hidden="true" />
-            </button>
+            <SiteMenu key={group.id} group={group} triggerClassName={`${LINK_CLASS} cursor-pointer`} />
           ))}
         </div>
 
@@ -142,16 +135,13 @@ export function RemoteControl() {
           type="button"
           aria-label="나에게 메일 보내기"
           title="나에게 메일 보내기"
-          onClick={() => mailDialogRef.current?.showModal()}
+          onClick={() => setMailOpen(true)}
           className={`${LINK_CLASS} shrink-0 cursor-pointer`}
         >
           <Mail className="size-5 stroke-[1.75]" aria-hidden="true" />
         </button>
       </aside>
-      {SITE_GROUPS.map((group) => (
-        <SiteMenu key={group.id} group={group} />
-      ))}
-      <MailDialog dialogRef={mailDialogRef} />
+      <MailDialog open={mailOpen} onOpenChange={setMailOpen} />
     </>
   );
 }

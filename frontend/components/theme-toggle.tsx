@@ -1,11 +1,20 @@
-import { useState } from "react";
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-// 저장된 테마는 화면이 그려지기 전에 index.html의 스크립트가 먼저 적용합니다.
+// 저장된 테마는 화면이 그려지기 전에 layout.tsx의 스크립트가 <html>에 먼저 적용합니다.
+// 이 컴포넌트는 <html>의 dark 클래스를 그대로 읽어 아이콘을 맞춥니다.
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+const isDark = () => document.documentElement.classList.contains("dark");
+
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
+  const dark = useSyncExternalStore(subscribe, isDark, () => false);
   const label = dark ? "라이트모드로 전환" : "다크모드로 전환";
 
   function toggleTheme() {
@@ -16,7 +25,6 @@ export function ThemeToggle() {
     } catch {
       // 스토리지 접근 불가 환경에서는 현재 화면에만 적용
     }
-    setDark(next);
   }
 
   return (

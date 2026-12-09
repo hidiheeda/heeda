@@ -1,5 +1,12 @@
-import { useState } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Home, Settings, Star, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuthStore, useBookmarkStore } from "@/lib/stores";
+import { cn } from "@/lib/utils";
 
 type SettingMenu = "내 정보 관리" | "문의" | "내 활동 내역";
 
@@ -35,23 +42,26 @@ const MENU_CONTENT: Record<
   },
 };
 
-type SettingPageProps = {
-  userEmail?: string | null;
-  bookmarked: boolean;
-  onGoHome: () => void;
-  onGoLogin: () => void;
-  onRefresh: () => void;
-  onToggleBookmark: () => void;
-};
+const TOOL_CLASS = "rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer";
 
-export default function SettingPage({
-  userEmail,
-  bookmarked,
-  onGoHome,
-  onGoLogin,
-  onRefresh,
-  onToggleBookmark,
-}: SettingPageProps) {
+// 로그인한 경우에만 관리자 화면을 보여 줍니다.
+export function AdminPanel() {
+  const router = useRouter();
+  const loggedIn = useAuthStore((state) => state.loggedIn);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // 로그인 상태는 새로고침하면 사라지므로, 로그인 전에는 로그인 화면으로 보냅니다.
+  useEffect(() => {
+    if (!loggedIn) router.replace("/login");
+  }, [loggedIn, router]);
+
+  if (!loggedIn) return null;
+  return <AdminContent key={refreshKey} onRefresh={() => setRefreshKey((prev) => prev + 1)} />;
+}
+
+function AdminContent({ onRefresh }: { onRefresh: () => void }) {
+  const userEmail = useAuthStore((state) => state.userEmail);
+  const { bookmarked, toggle } = useBookmarkStore();
   const [selectedMenu, setSelectedMenu] = useState<SettingMenu>("내 정보 관리");
   const currentContent = MENU_CONTENT[selectedMenu];
 
@@ -59,32 +69,20 @@ export default function SettingPage({
     <div className="flex flex-1 flex-col gap-4">
       <header className="flex items-center justify-between">
         <nav aria-label="관리자 홈 도구" className="-ml-1.5 flex items-center gap-4 text-foreground/80">
-          <button
-            type="button"
-            aria-label="홈"
-            title="홈으로"
-            onClick={onGoHome}
-            className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
-          >
+          <Link href="/" aria-label="홈" title="홈으로" className={TOOL_CLASS}>
             <Home className="size-5 stroke-[1.75]" />
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            aria-label="로그인 창"
-            title="로그인 창으로"
-            onClick={onGoLogin}
-            className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
-          >
+          <Link href="/login" aria-label="로그인 창" title="로그인 창으로" className={TOOL_CLASS}>
             <User className="size-5 stroke-[1.75]" />
-          </button>
+          </Link>
 
           <button
             type="button"
             aria-label="새로고침"
             title="현재 페이지 새로고침"
             onClick={onRefresh}
-            className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
+            className={TOOL_CLASS}
           >
             <Settings className="size-5 stroke-[1.75]" />
           </button>
@@ -94,20 +92,16 @@ export default function SettingPage({
             aria-label={bookmarked ? "북마크 해제" : "북마크"}
             aria-pressed={bookmarked}
             title={bookmarked ? "북마크 해제" : "북마크"}
-            onClick={onToggleBookmark}
-            className="rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer"
+            onClick={toggle}
+            className={TOOL_CLASS}
           >
             <Star
-              className={`size-5 stroke-[1.75] ${
-                bookmarked ? "fill-amber-400 text-amber-500" : ""
-              }`}
+              className={cn("size-5 stroke-[1.75]", bookmarked && "fill-amber-400 text-amber-500")}
             />
           </button>
         </nav>
 
-        {bookmarked && (
-          <span className="text-xs text-muted-foreground">북마크됨</span>
-        )}
+        {bookmarked && <span className="text-xs text-muted-foreground">북마크됨</span>}
       </header>
 
       <main className="grid flex-1 grid-cols-1 gap-4 max-sm:content-start sm:grid-cols-[170px_1fr] lg:grid-cols-[240px_1fr]">
@@ -120,18 +114,17 @@ export default function SettingPage({
               const active = selectedMenu === menu;
               return (
                 <li key={menu}>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     onClick={() => setSelectedMenu(menu)}
                     aria-current={active ? "page" : undefined}
-                    className={`w-full rounded px-2 py-1.5 text-left text-sm transition-colors cursor-pointer ${
-                      active
-                        ? "bg-muted font-semibold text-foreground"
-                        : "text-foreground/80 hover:bg-muted/60"
-                    }`}
+                    className={cn(
+                      "w-full justify-start",
+                      active ? "bg-muted font-semibold text-foreground" : "font-normal text-foreground/80",
+                    )}
                   >
                     {menu}
-                  </button>
+                  </Button>
                 </li>
               );
             })}
@@ -143,9 +136,7 @@ export default function SettingPage({
           className="border border-foreground/70 bg-background p-4 sm:min-h-[340px]"
         >
           <h2 className="text-base font-semibold">{selectedMenu}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {currentContent.description}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{currentContent.description}</p>
 
           <dl className="mt-5 divide-y divide-border border-t border-b border-border text-sm">
             {selectedMenu === "내 정보 관리" && userEmail && (
@@ -155,10 +146,7 @@ export default function SettingPage({
               </div>
             )}
             {currentContent.items.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between py-2.5"
-              >
+              <div key={item.label} className="flex items-center justify-between py-2.5">
                 <dt className="text-muted-foreground">{item.label}</dt>
                 <dd className="font-medium">{item.value}</dd>
               </div>

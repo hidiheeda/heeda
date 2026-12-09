@@ -1,5 +1,8 @@
+"use client"
+
 import { useState, type ComponentProps, type FormEvent } from "react"
-import { cn } from "cn"
+import { useRouter } from "next/navigation"
+import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,26 +19,44 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useAuthStore } from "@/lib/stores"
 
-type LoginFormProps = ComponentProps<"div"> & {
-  onLogin?: (credentials: { email: string; password: string }) => Promise<void> | void
-  errorMessage?: string | null
-  loading?: boolean
-}
-
-export function LoginForm({
-  className,
-  onLogin,
-  errorMessage,
-  loading = false,
-  ...props
-}: LoginFormProps) {
+// 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꾸고 관리자 화면으로 이동합니다.
+export function LoginForm({ className, ...props }: ComponentProps<"div">) {
+  const router = useRouter()
+  const login = useAuthStore((state) => state.login)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    await onLogin?.({ email, password })
+    if (loading) return
+    setErrorMessage(null)
+    setLoading(true)
+
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+      const data: { ok?: boolean; email?: string; detail?: string } | null =
+        await response.json().catch(() => null)
+
+      if (!response.ok || !data?.ok) {
+        setErrorMessage(data?.detail ?? "로그인에 실패했습니다.")
+        return
+      }
+
+      login(data.email ?? email)
+      router.push("/admin")
+    } catch {
+      setErrorMessage("백엔드 인증 서버에 연결할 수 없습니다.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
