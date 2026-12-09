@@ -38,7 +38,7 @@ export function NavBar() {
             </div>
           </div>
 
-          <div className="mx-auto flex w-full max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-background px-2.5 sm:px-3.5 py-1.5">
+          <div className="mx-auto flex w-full max-w-md items-center gap-2 rounded-full border border-foreground/70 bg-card px-2.5 sm:px-3.5 py-1.5">
             <Search className="size-5 shrink-0 stroke-[1.75]" aria-hidden="true" />
             <input
               type="search"

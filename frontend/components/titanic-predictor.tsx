@@ -86,7 +86,7 @@ export function TitanicPredictor() {
         </label>
         <Button
           type="submit"
-          className="mt-auto h-11 bg-slate-700 text-base text-white hover:bg-slate-600"
+          className="mt-auto h-11 text-base"
         >
           생존 예측하기
         </Button>

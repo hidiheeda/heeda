@@ -110,7 +110,7 @@ export function RemoteControl() {
         aria-expanded={mobileOpen}
         aria-controls="remote-control"
         onClick={() => setMobileOpen((prev) => !prev)}
-        className="fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-foreground/80 shadow-lg sm:hidden"
+        className="fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground/80 shadow-lg sm:hidden"
       >
         {mobileOpen ? (
           <X className="size-5 stroke-[1.75]" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function RemoteControl() {
       <aside
         id="remote-control"
         aria-label="빠른 링크 리모콘"
-        className={`${mobileOpen ? "flex" : "hidden"} fixed right-4 bottom-20 z-40 max-h-[calc(100dvh-6rem)] flex-col items-center justify-between gap-4 overflow-y-auto [scrollbar-width:none] rounded-2xl border border-border bg-background/95 px-1.5 py-3 shadow-sm backdrop-blur sm:top-[102px] sm:bottom-14 sm:flex sm:max-h-none`}
+        className={`${mobileOpen ? "flex" : "hidden"} fixed right-4 bottom-20 z-40 max-h-[calc(100dvh-6rem)] flex-col items-center justify-between gap-4 overflow-y-auto [scrollbar-width:none] rounded-2xl border border-border bg-card/95 px-1.5 py-3 shadow-sm backdrop-blur sm:top-[102px] sm:bottom-14 sm:flex sm:max-h-none`}
       >
         <RemoteLinkList items={SOCIAL_LINKS} />
 

@@ -107,7 +107,7 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
       <main className="grid flex-1 grid-cols-1 gap-4 max-sm:content-start sm:grid-cols-[170px_1fr] lg:grid-cols-[240px_1fr]">
         <aside
           aria-label="관리자 메뉴"
-          className="border border-foreground/70 bg-background p-4 sm:min-h-[340px]"
+          className="border border-foreground/70 bg-card p-4 sm:min-h-[340px]"
         >
           <ul className="flex flex-col gap-1">
             {MENUS.map((menu) => {
@@ -133,7 +133,7 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
 
         <section
           aria-label="메뉴 상세 영역"
-          className="border border-foreground/70 bg-background p-4 sm:min-h-[340px]"
+          className="border border-foreground/70 bg-card p-4 sm:min-h-[340px]"
         >
           <h2 className="text-base font-semibold">{selectedMenu}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{currentContent.description}</p>

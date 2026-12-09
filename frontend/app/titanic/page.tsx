@@ -33,7 +33,7 @@ export default function TitanicPage() {
         />
         <section
           aria-labelledby="titanic-title"
-          className="rounded-2xl border border-border p-4"
+          className="rounded-2xl border border-border bg-card p-4"
         >
           <header className="flex items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
@@ -81,7 +81,7 @@ export default function TitanicPage() {
                     </div>
                     <div className="mt-2 h-2 rounded-full bg-muted" aria-hidden="true">
                       <div
-                        className="h-full rounded-full bg-slate-500"
+                        className="h-full rounded-full bg-primary"
                         style={{ width: `${model.accuracy}%` }}
                       />
                     </div>
