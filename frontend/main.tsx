@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LoginForm } from "@/components/login-form";
 import { NavBar } from "@/components/nav-bar";
@@ -11,6 +11,22 @@ import TitanicPage from "./TitanicPage";
 
 type View = "main" | "login" | "admin" | "titanic" | "saju";
 
+// 화면마다 주소를 붙여 새로고침·뒤로 가기·링크 공유가 되게 합니다.
+const PATHS: Record<View, string> = {
+  main: "/",
+  login: "/login",
+  admin: "/admin",
+  titanic: "/titanic",
+  saju: "/saju",
+};
+
+function viewFromPath(pathname: string): View {
+  const view = (Object.keys(PATHS) as View[]).find(
+    (key) => PATHS[key] === pathname,
+  );
+  return view ?? "main";
+}
+
 const BOOKMARK_STORAGE_KEY = "heeda_admin_bookmarked";
 
 function readInitialBookmark(): boolean {
@@ -22,8 +38,31 @@ function readInitialBookmark(): boolean {
 }
 
 function App() {
-  const [view, setView] = useState<View>("main");
+  const [currentView, setCurrentView] = useState<View>(() =>
+    viewFromPath(window.location.pathname),
+  );
   const [loggedIn, setLoggedIn] = useState(false);
+  // 로그인 상태는 새로고침하면 사라지므로, 로그인 전에는 관리자 화면 대신 로그인 화면을 보여 줍니다.
+  const view: View = currentView === "admin" && !loggedIn ? "login" : currentView;
+
+  function setView(next: View) {
+    if (window.location.pathname !== PATHS[next]) {
+      window.history.pushState(null, "", PATHS[next]);
+    }
+    setCurrentView(next);
+  }
+
+  useEffect(() => {
+    // 없는 주소로 들어오면 홈 주소로 바꿉니다.
+    const path = PATHS[viewFromPath(window.location.pathname)];
+    if (window.location.pathname !== path) {
+      window.history.replaceState(null, "", path);
+    }
+    const handlePopState = () =>
+      setCurrentView(viewFromPath(window.location.pathname));
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
