@@ -1,3 +1,4 @@
+import { SajuStatus } from "@/components/saju-status";
 import { YinYangIcon } from "@/components/yin-yang-icon";
 
 export default function SajuPage() {
@@ -10,7 +11,9 @@ export default function SajuPage() {
             사주
           </h1>
         </header>
-        <p className="pt-4 text-sm text-foreground/80">준비 중입니다.</p>
+        <div className="pt-4">
+          <SajuStatus />
+        </div>
       </section>
     </main>
   );

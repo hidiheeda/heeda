@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "@/lib/api";
 
 type Stat = { label: string; value: number | string };
 type TitanicData = {
@@ -18,7 +19,7 @@ export function TitanicStats() {
   useEffect(() => {
     async function loadStats() {
       try {
-        const response = await fetch("/api/titanic");
+        const response = await fetch(`${API_BASE_URL}/api/titanic`);
         if (!response.ok) throw new Error();
         const data: TitanicData = await response.json();
         setStats([

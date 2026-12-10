@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/lib/stores"
+import { API_BASE_URL } from "@/lib/api"
 
 // 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꾸고 관리자 화면으로 이동합니다.
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
@@ -37,7 +38,7 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
     setLoading(true)
 
     try {
-      const response = await fetch("/api/login", {
+      const response = await fetch(`${API_BASE_URL}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

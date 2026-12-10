@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { API_BASE_URL } from "@/lib/api";
 
 type MailDialogProps = {
   open: boolean;
@@ -25,7 +26,7 @@ export function MailDialog({ open, onOpenChange }: MailDialogProps) {
     setStatus("sending");
 
     try {
-      const response = await fetch("/api/mail", {
+      const response = await fetch(`${API_BASE_URL}/api/mail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
