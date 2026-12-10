@@ -96,7 +96,6 @@ export function Chat() {
         <Label htmlFor="question" className="max-sm:sr-only">질문</Label>
         <Input
           id="question"
-          placeholder="한국 수도는 어디야?"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           required

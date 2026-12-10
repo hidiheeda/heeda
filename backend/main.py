@@ -57,20 +57,6 @@ app.add_middleware(
 )
 router = APIRouter()
 
-CURRENCIES = {
-    "한국": "원",
-    "미국": "달러",
-    "일본": "엔",
-    "중국": "위안",
-    "영국": "파운드",
-}
-
-# '한국은?'과 같은 짧은 질문 형식만 받습니다.
-CURRENCY_QUESTION = re.compile(
-    r"(한국|미국|일본|중국|영국)(?:\s*의)?\s*통화"
-    r"(?:\s*[는가])?\s*(?:뭐(?:야|예요|인가요|입니까|인지\s*알려\s*줘)?|"
-    r"뭐(?:야|예요|죠)?|알려\s*줘)?\s*[?!.]*"
-)
 
 class Question(BaseModel):
     question: str
@@ -186,11 +172,6 @@ def send_mail(data: MailRequest):
 
 @router.post("/chat")
 def chat(data: Question):
-    match = CURRENCY_QUESTION.fullmatch(data.question.strip())
-    if match:
-        country = match.group(1)
-        return {"answer": f"{CURRENCIES[country]}입니다."}
-
     return {"answer": "해당 정보가 없습니다."}
 
 

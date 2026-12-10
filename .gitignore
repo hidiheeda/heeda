@@ -6,3 +6,9 @@ __pycache__/
 .vercel/
 .env.local
 *.tsbuildinfo
+
+
+## 로컬 환경 설정
+.env
+.env.*
+!.env.example

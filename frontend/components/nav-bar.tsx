@@ -42,6 +42,7 @@ export function NavBar() {
             <Search className="size-5 shrink-0 stroke-[1.75]" aria-hidden="true" />
             <input
               type="search"
+              name="search"
               aria-label="검색"
               placeholder="search"
               className="h-5 w-full min-w-0 bg-transparent text-base outline-none md:text-sm placeholder:text-muted-foreground"
