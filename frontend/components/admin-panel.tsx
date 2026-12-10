@@ -8,15 +8,16 @@ import { Button } from "@/components/ui/button";
 import { useAuthStore, useBookmarkStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
-type SettingMenu = "내 정보 관리" | "문의" | "내 활동 내역";
+type SettingMenu = "profile" | "inquiry" | "activity";
 
-const MENUS: SettingMenu[] = ["내 정보 관리", "문의", "내 활동 내역"];
+const MENUS: SettingMenu[] = ["profile", "inquiry", "activity"];
 
 const MENU_CONTENT: Record<
   SettingMenu,
-  { description: string; items: { label: string; value: string }[] }
+  { label: string; description: string; items: { label: string; value: string }[] }
 > = {
-  "내 정보 관리": {
+  profile: {
+    label: "내 정보 관리",
     description: "관리자 계정 기본 정보입니다.",
     items: [
       { label: "권한 등급", value: "관리자" },
@@ -24,7 +25,8 @@ const MENU_CONTENT: Record<
       { label: "보안 알림", value: "사용 중" },
     ],
   },
-  문의: {
+  inquiry: {
+    label: "문의",
     description: "최근 등록된 문의 내역입니다.",
     items: [
       { label: "서비스 이용 시간 문의", value: "답변 완료" },
@@ -32,7 +34,8 @@ const MENU_CONTENT: Record<
       { label: "챗 응답 형식 개선 제안", value: "접수됨" },
     ],
   },
-  "내 활동 내역": {
+  activity: {
+    label: "내 활동 내역",
     description: "최근 시스템 활동 기록입니다.",
     items: [
       { label: "관리자 홈 접속", value: "방금 전" },
@@ -62,7 +65,7 @@ export function AdminPanel() {
 function AdminContent({ onRefresh }: { onRefresh: () => void }) {
   const userEmail = useAuthStore((state) => state.userEmail);
   const { bookmarked, toggle } = useBookmarkStore();
-  const [selectedMenu, setSelectedMenu] = useState<SettingMenu>("내 정보 관리");
+  const [selectedMenu, setSelectedMenu] = useState<SettingMenu>("profile");
   const currentContent = MENU_CONTENT[selectedMenu];
 
   return (
@@ -123,7 +126,7 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
                       active ? "bg-muted font-semibold text-foreground" : "font-normal text-foreground/80",
                     )}
                   >
-                    {menu}
+                    {MENU_CONTENT[menu].label}
                   </Button>
                 </li>
               );
@@ -135,11 +138,11 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
           aria-label="메뉴 상세 영역"
           className="border border-foreground/70 bg-card p-4 sm:min-h-[340px]"
         >
-          <h2 className="text-base font-semibold">{selectedMenu}</h2>
+          <h2 className="text-base font-semibold">{currentContent.label}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{currentContent.description}</p>
 
           <dl className="mt-5 divide-y divide-border border-t border-b border-border text-sm">
-            {selectedMenu === "내 정보 관리" && userEmail && (
+            {selectedMenu === "profile" && userEmail && (
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-muted-foreground">이메일</dt>
                 <dd className="font-medium">{userEmail}</dd>

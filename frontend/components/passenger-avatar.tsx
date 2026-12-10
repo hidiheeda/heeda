@@ -1,7 +1,11 @@
 export type Sex = "female" | "male";
-export type AgeGroup = "어린이" | "청년" | "중노년";
+export type AgeGroup = "child" | "adult" | "senior";
 export type Pclass = "1" | "2" | "3";
-export type Fate = "생존" | "사망";
+export type Fate = "survived" | "died";
+
+// 화면에 보이는 한글 이름입니다.
+export const AGE_GROUP_LABEL: Record<AgeGroup, string> = { child: "어린이", adult: "청년", senior: "중노년" };
+export const FATE_LABEL: Record<Fate, string> = { survived: "생존", died: "사망" };
 
 type Passenger = { sex: Sex; ageGroup: AgeGroup; pclass: Pclass };
 type Palette = Record<string, string>;
@@ -12,21 +16,21 @@ const SCENE_HEIGHT = 31;
 const SPRITE_WIDTH = 19;
 const BLACK = "#000000";
 const WHITE = "#ffffff";
-const HAIR = { 어린이: "#c8702a", 청년: "#5a3218", 중노년: "#c9ced6" };
+const HAIR = { child: "#c8702a", adult: "#5a3218", senior: "#c9ced6" };
 
 // 글자 하나가 도트 하나입니다. 왼쪽 절반과 가운데 칸(10칸)만 적고 오른쪽은 대칭으로 채웁니다.
 // "."은 투명, K는 검정, S는 피부, H는 머리카락, 나머지는 옷 색입니다. 바깥 외곽선은 자동으로 그립니다.
 const HEAD_TOP = 6;
 const HEADS: Record<Sex, Record<AgeGroup, string[]>> = {
   male: {
-    어린이: [".....HHHHH", "....HHSHSH", "....HSSSSS", "....SSSSSS", "....SSSSSS", ".....SSSSS", "......KKKK"],
-    청년: [".....HHHHH", "....HHHHSS", "....HSSSSS", "....SSSSSS", "....SSSSSS", ".....SSSSS", "......KKKK"],
-    중노년: [".....HHHHH", "....HHSSSS", "....HSSSSS", "....HSSSSS", "....HHSSSS", ".....HHHHH", "......KHHH"],
+    child: [".....HHHHH", "....HHSHSH", "....HSSSSS", "....SSSSSS", "....SSSSSS", ".....SSSSS", "......KKKK"],
+    adult: [".....HHHHH", "....HHHHSS", "....HSSSSS", "....SSSSSS", "....SSSSSS", ".....SSSSS", "......KKKK"],
+    senior: [".....HHHHH", "....HHSSSS", "....HSSSSS", "....HSSSSS", "....HHSSSS", ".....HHHHH", "......KHHH"],
   },
   female: {
-    어린이: ["....HHHHHH", "....HHHHHS", "....HSSSSS", ".HHRHSSSSS", ".HH.HSSSSS", ".HH..SSSSS", "......KKKK"],
-    청년: ["....HHHHHH", "...HHHHHSS", "...HHSSSSS", "...HHSSSSS", "...HHSSSSS", "...HHSSSSS", "...HHKKKKK", "...HH.....", "...HH....."],
-    중노년: ["....HHHHHH", "...HHHHSSS", "..HHHSSSSS", "..HHHSSSSS", "..HHHSSSSS", "...HKSSSSS", "......KKKK"],
+    child: ["....HHHHHH", "....HHHHHS", "....HSSSSS", ".HHRHSSSSS", ".HH.HSSSSS", ".HH..SSSSS", "......KKKK"],
+    adult: ["....HHHHHH", "...HHHHHSS", "...HHSSSSS", "...HHSSSSS", "...HHSSSSS", "...HHSSSSS", "...HHKKKKK", "...HH.....", "...HH....."],
+    senior: ["....HHHHHH", "...HHHHSSS", "..HHHSSSSS", "..HHHSSSSS", "..HHHSSSSS", "...HKSSSSS", "......KKKK"],
   },
 };
 
@@ -78,14 +82,14 @@ const OUTFITS: Record<Sex, Record<Pclass, { hat: string[]; body: string[]; color
 
 // 표정: [x, y, 너비, 높이, 색]. 눈은 가운데에서 두 칸씩 떨어져 있습니다.
 type Box = [number, number, number, number, string];
-const FACES: Record<Fate | "대기", Box[]> = {
-  대기: [[7, 8, 1, 3, BLACK], [11, 8, 1, 3, BLACK]],
-  생존: [
+const FACES: Record<Fate | "idle", Box[]> = {
+  idle: [[7, 8, 1, 3, BLACK], [11, 8, 1, 3, BLACK]],
+  survived: [
     [7, 8, 1, 1, BLACK], [6, 9, 1, 1, BLACK], [8, 9, 1, 1, BLACK],
     [11, 8, 1, 1, BLACK], [10, 9, 1, 1, BLACK], [12, 9, 1, 1, BLACK],
     [8, 10, 3, 1, "#f5401d"],
   ],
-  사망: [[6, 9, 2, 1, BLACK], [11, 9, 2, 1, BLACK]],
+  died: [[6, 9, 2, 1, BLACK], [11, 9, 2, 1, BLACK]],
 };
 
 const createGrid = (width: number, height: number): Grid =>
@@ -109,7 +113,7 @@ function paintMirrored(grid: Grid, rows: string[], top: number, colors: Palette)
 
 function paintPassenger({ sex, ageGroup, pclass }: Passenger, fate: Fate | null) {
   const { hat, body, colors } = OUTFITS[sex][pclass];
-  const bodyRows = ageGroup === "어린이" ? CHILD_BODY_ROWS.map((row) => body[row]) : body;
+  const bodyRows = ageGroup === "child" ? CHILD_BODY_ROWS.map((row) => body[row]) : body;
   const palette = { R: "#f5401d", ...colors, K: BLACK, S: "#ffe0bd", H: HAIR[ageGroup] };
   const grid = createGrid(SPRITE_WIDTH, BODY_TOP + bodyRows.length + 1);
 
@@ -120,7 +124,7 @@ function paintPassenger({ sex, ageGroup, pclass }: Passenger, fate: Fate | null)
     // 모자 깃털
     paintBoxes(grid, [[13, 1, 2, 1, "#f58bb0"], [12, 2, 3, 1, "#f58bb0"], [12, 3, 2, 1, "#f58bb0"]]);
   }
-  paintBoxes(grid, FACES[fate ?? "대기"]);
+  paintBoxes(grid, FACES[fate ?? "idle"]);
 
   return grid.map((row, y) =>
     row.map(
@@ -130,9 +134,9 @@ function paintPassenger({ sex, ageGroup, pclass }: Passenger, fate: Fate | null)
   );
 }
 
-const SCENES: Record<Fate | "대기", { back: Box[]; front: Box[] }> = {
+const SCENES: Record<Fate | "idle", { back: Box[]; front: Box[] }> = {
   // 낮의 갑판
-  대기: {
+  idle: {
     back: [
       [0, 0, 41, 15, "#bfe3fa"],
       [3, 4, 7, 1, WHITE], [4, 3, 4, 1, WHITE], [31, 7, 7, 1, WHITE], [33, 6, 4, 1, WHITE],
@@ -144,7 +148,7 @@ const SCENES: Record<Fate | "대기", { back: Box[]; front: Box[] }> = {
     front: [],
   },
   // 해 뜨는 바다의 구명보트
-  생존: {
+  survived: {
     back: [
       [0, 0, 41, 18, "#ffd99a"],
       [33, 11, 4, 1, "#f5401d"], [32, 12, 6, 1, "#f5401d"], [31, 13, 8, 5, "#f5401d"],
@@ -159,7 +163,7 @@ const SCENES: Record<Fate | "대기", { back: Box[]; front: Box[] }> = {
     ],
   },
   // 밤바다 위로 떠오르는 영혼
-  사망: {
+  died: {
     back: [
       [0, 0, 41, 25, "#34508c"],
       [4, 4, 1, 1, WHITE], [8, 11, 1, 1, WHITE], [3, 17, 1, 1, WHITE],
@@ -184,19 +188,19 @@ function toGhost(color: string) {
 
 function paintScene(passenger: Passenger, fate: Fate | null) {
   const scene = createGrid(SCENE_WIDTH, SCENE_HEIGHT);
-  const { back, front } = SCENES[fate ?? "대기"];
+  const { back, front } = SCENES[fate ?? "idle"];
   const sprite = paintPassenger(passenger, fate);
-  const isChild = passenger.ageGroup === "어린이";
+  const isChild = passenger.ageGroup === "child";
   const left = (SCENE_WIDTH - SPRITE_WIDTH) / 2;
-  const top = fate === "생존" ? (isChild ? 5 : 4) : (fate === "사망" ? 26 : 29) - sprite.length;
+  const top = fate === "survived" ? (isChild ? 5 : 4) : (fate === "died" ? 26 : 29) - sprite.length;
 
   paintBoxes(scene, back);
   sprite.forEach((row, y) =>
     row.forEach((color, x) => {
-      if (color) scene[top + y][left + x] = fate === "사망" ? toGhost(color) : color;
+      if (color) scene[top + y][left + x] = fate === "died" ? toGhost(color) : color;
     }),
   );
-  if (fate === "사망") {
+  if (fate === "died") {
     // 천사 고리
     paintBoxes(scene, [[17, top - 3, 7, 1, "#ffd83d"], [16, top - 2, 1, 1, "#ffd83d"], [24, top - 2, 1, 1, "#ffd83d"], [17, top - 1, 7, 1, "#ffd83d"]]);
   }
@@ -208,11 +212,11 @@ export function PassengerAvatar({ fate, ...passenger }: Passenger & { fate: Fate
   const { sex, ageGroup, pclass } = passenger;
   return (
     <svg
-      key={fate ?? "대기"}
+      key={fate ?? "idle"}
       viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`}
       shapeRendering="crispEdges"
       role="img"
-      aria-label={`${pclass}등석 ${ageGroup} ${sex === "female" ? "여성" : "남성"} 승객 아바타${fate ? `, ${fate}` : ""}`}
+      aria-label={`${pclass}등석 ${AGE_GROUP_LABEL[ageGroup]} ${sex === "female" ? "여성" : "남성"} 승객 아바타${fate ? `, ${FATE_LABEL[fate]}` : ""}`}
       className="block w-full rounded-lg motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in"
     >
       {paintScene(passenger, fate).flatMap((row, y) =>

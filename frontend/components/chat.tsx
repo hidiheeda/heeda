@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/lib/stores";
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, type ChatRequest, type ChatResponse } from "@/lib/api";
 
-type Message = { role: string; text: string };
+type Role = "user" | "assistant" | "error";
+type Message = { role: Role; text: string };
 
-type ChatResponse = { answer: string };
+// 화면에 보이는 말하는 사람 이름입니다.
+const ROLE_LABEL: Record<Role, string> = { user: "나", assistant: "희다", error: "오류" };
 
 // 로그인한 경우에만 보입니다.
 export function Chat() {
@@ -31,7 +33,7 @@ export function Chat() {
     const text = question.trim();
     if (!text || sending) return;
 
-    setMessages((previous) => [...previous, { role: "나", text }]);
+    setMessages((previous) => [...previous, { role: "user", text }]);
     setQuestion("");
     setSending(true);
 
@@ -39,19 +41,19 @@ export function Chat() {
       const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
+        body: JSON.stringify({ question: text } satisfies ChatRequest),
       });
       if (!response.ok) throw new Error("요청 실패");
 
       const { answer }: ChatResponse = await response.json();
       setMessages((previous) => [
         ...previous,
-        { role: "희다", text: answer },
+        { role: "assistant", text: answer },
       ]);
     } catch {
       setMessages((previous) => [
         ...previous,
-        { role: "오류", text: "백엔드에 연결할 수 없습니다." },
+        { role: "error", text: "백엔드에 연결할 수 없습니다." },
       ]);
     } finally {
       setSending(false);
@@ -71,12 +73,12 @@ export function Chat() {
         {messages.map((message, index) => (
           <article
             key={index}
-            aria-label={message.role === "나" ? "내 질문" : message.role}
+            aria-label={message.role === "user" ? "내 질문" : ROLE_LABEL[message.role]}
             style={{
-              marginBlock: message.role === "나" ? "24px 12px" : "0 24px",
+              marginBlock: message.role === "user" ? "24px 12px" : "0 24px",
               whiteSpace: "pre-wrap",
               lineHeight: 1.6,
-              ...(message.role === "나" && {
+              ...(message.role === "user" && {
                 width: "fit-content",
                 maxWidth: "80%",
                 marginLeft: "auto",
@@ -86,7 +88,7 @@ export function Chat() {
               }),
             }}
           >
-            {message.role !== "나" && <strong>{message.role}</strong>}
+            {message.role !== "user" && <strong>{ROLE_LABEL[message.role]}</strong>}
             <div>{message.text}</div>
           </article>
         ))}

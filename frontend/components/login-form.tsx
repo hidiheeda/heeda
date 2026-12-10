@@ -20,7 +20,12 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/lib/stores"
-import { API_BASE_URL } from "@/lib/api"
+import {
+  API_BASE_URL,
+  type ApiError,
+  type LoginRequest,
+  type LoginResponse,
+} from "@/lib/api"
 
 // 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꾸고 관리자 화면으로 이동합니다.
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
@@ -41,13 +46,15 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
       const response = await fetch(`${API_BASE_URL}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password } satisfies LoginRequest),
       })
-      const data: { ok?: boolean; email?: string; detail?: string } | null =
+      const data: (Partial<LoginResponse> & ApiError) | null =
         await response.json().catch(() => null)
 
       if (!response.ok || !data?.ok) {
-        setErrorMessage(data?.detail ?? "로그인에 실패했습니다.")
+        setErrorMessage(
+          typeof data?.detail === "string" ? data.detail : "로그인에 실패했습니다."
+        )
         return
       }
 

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
+  FATE_LABEL,
   PassengerAvatar,
   type AgeGroup,
   type Fate,
@@ -13,14 +14,14 @@ import {
 } from "@/components/passenger-avatar";
 
 function getAgeGroup(age: string): AgeGroup {
-  if (age === "") return "청년";
-  if (Number(age) < 16) return "어린이";
-  return Number(age) < 40 ? "청년" : "중노년";
+  if (age === "") return "adult";
+  if (Number(age) < 16) return "child";
+  return Number(age) < 40 ? "adult" : "senior";
 }
 
 // 모델이 아닌 예시 규칙: 1·2등석의 여성과 어린이만 생존으로 표시합니다.
 function getExampleFate(sex: Sex, ageGroup: AgeGroup, pclass: Pclass): Fate {
-  return pclass !== "3" && (sex === "female" || ageGroup === "어린이") ? "생존" : "사망";
+  return pclass !== "3" && (sex === "female" || ageGroup === "child") ? "survived" : "died";
 }
 
 const CONTROL_CLASS = "w-full";
@@ -98,14 +99,14 @@ export function TitanicPredictor() {
         <p className="text-sm text-foreground/80">예측 결과 예시</p>
         <p
           className={`text-2xl font-bold ${
-            fate === "생존"
+            fate === "survived"
               ? "text-green-600 dark:text-green-500"
-              : fate === "사망"
+              : fate === "died"
                 ? "text-red-600 dark:text-red-400"
                 : "text-foreground/50"
           }`}
         >
-          {fate ?? "?"}
+          {fate ? FATE_LABEL[fate] : "?"}
         </p>
       </div>
     </div>

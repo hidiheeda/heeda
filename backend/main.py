@@ -1,17 +1,16 @@
-from datetime import datetime
-from email.message import EmailMessage
 import logging
 import os
 from pathlib import Path
-import re
-import smtplib
 
-import httpx
 from dotenv import load_dotenv
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from auth.service.auth_service import AuthService
+from chat.service.chat_service import ChatService
+from mail.service.mail_service import MailService
+from saju.controller.saju_controller import router as saju_router
 from titanic.controller.titanic_controller import router as titanic_router
 
 # 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
@@ -21,22 +20,6 @@ logging.getLogger("titanic").setLevel(logging.INFO)
 load_dotenv(Path(__file__).with_name(".env"))
 # .env는 Git에 포함되므로 메일 비밀번호는 Git에서 제외된 .env.local에 둡니다.
 load_dotenv(Path(__file__).with_name(".env.local"))
-
-SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-SUPABASE_KEY = (
-    os.getenv("SUPABASE_KEY")
-    or os.getenv("SUPABASE_PUBLISHABLE_KEY")
-    or os.getenv("SUPABASE_ANON_KEY")
-    or os.getenv("SUPABASE_PUBLISHABLE_KYE")
-    or ""
-)
-
-MAIL_ADDRESS = "hidiheeda@gmail.com"
-# Google이 앱 비밀번호를 공백으로 나눠 보여 주므로 공백을 제거합니다.
-GMAIL_APP_PASSWORD = "".join(os.getenv("GMAIL_APP_PASSWORD", "").split())
-EMAIL_PATTERN = re.compile(
-    r"[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}"
-)
 
 allow_origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
 extra_origins = [
@@ -62,9 +45,18 @@ class Question(BaseModel):
     question: str
 
 
+class ChatResponse(BaseModel):
+    answer: str
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+
+class LoginResponse(BaseModel):
+    ok: bool
+    email: str
 
 
 class MailRequest(BaseModel):
@@ -73,108 +65,26 @@ class MailRequest(BaseModel):
     message: str
 
 
-@router.post("/login")
+class MailResponse(BaseModel):
+    ok: bool
+
+
+@router.post("/login", response_model=LoginResponse)
 def login(data: LoginRequest):
-    email = data.email.strip()
-    password = data.password
-    if not email or not password:
-        raise HTTPException(
-            status_code=400,
-            detail="이메일과 비밀번호를 입력해 주세요.",
-        )
-
-    #프론트에서 넘어온 이메일과 진입시간을 작성하는 로그
-    
-    print(f"[LOGIN] email={email}, entered_at={datetime.now().isoformat(timespec='seconds')}", flush=True)
-
-    if not SUPABASE_URL or not SUPABASE_KEY:
-        raise HTTPException(
-            status_code=500,
-            detail="Supabase 환경 변수가 설정되지 않았습니다.",
-        )
-
-    try:
-        response = httpx.post(
-            f"{SUPABASE_URL}/auth/v1/token?grant_type=password",
-            headers={
-                "apikey": SUPABASE_KEY,
-                "Content-Type": "application/json",
-            },
-            json={"email": email, "password": password},
-            timeout=10.0,
-        )
-    except httpx.HTTPError:
-        raise HTTPException(
-            status_code=502,
-            detail="Supabase 인증 서버에 연결할 수 없습니다.",
-        )
-
-    if response.status_code == 200:
-        payload = response.json()
-        if payload.get("access_token"):
-            user = payload.get("user") or {}
-            return {"ok": True, "email": user.get("email", email)}
-
-    error_body = {}
-    try:
-        error_body = response.json()
-    except ValueError:
-        pass
-
-    error_code = error_body.get("error_code", "")
-    if error_code == "email_not_confirmed":
-        detail = "이메일 인증이 완료되지 않았습니다."
-    elif response.status_code in (400, 401, 403, 422):
-        detail = "이메일 또는 비밀번호가 올바르지 않습니다."
-    else:
-        detail = "로그인 승인에 실패했습니다."
-
-    raise HTTPException(status_code=401, detail=detail)
+    return AuthService.login(data.email, data.password)
 
 
-@router.post("/mail")
+@router.post("/mail", response_model=MailResponse)
 def send_mail(data: MailRequest):
-    email = data.email.strip()
-    subject = " ".join(data.subject.split())
-    message = data.message.strip()
-    if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
-        raise HTTPException(status_code=400, detail="이메일 주소를 확인해 주세요.")
-    if not subject or not message:
-        raise HTTPException(status_code=400, detail="제목과 내용을 입력해 주세요.")
-    if len(subject) > 100 or len(message) > 5000:
-        raise HTTPException(status_code=400, detail="제목 또는 내용이 너무 깁니다.")
-    if not GMAIL_APP_PASSWORD:
-        raise HTTPException(
-            status_code=500,
-            detail="메일 발송 설정이 아직 완료되지 않았습니다.",
-        )
-
-    mail = EmailMessage()
-    mail["From"] = MAIL_ADDRESS
-    mail["To"] = MAIL_ADDRESS
-    mail["Reply-To"] = email
-    mail["Subject"] = f"[홈페이지 문의] {subject}"
-    mail.set_content(f"보낸 사람: {email}\n\n{message}")
-
-    try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
-            smtp.login(MAIL_ADDRESS, GMAIL_APP_PASSWORD)
-            smtp.send_message(mail)
-    except (smtplib.SMTPException, OSError) as error:
-        print(f"[MAIL] 발송 실패: {type(error).__name__}", flush=True)
-        raise HTTPException(
-            status_code=502,
-            detail="메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
-        )
-
-    return {"ok": True}
+    return MailService.send(data.email, data.subject, data.message)
 
 
-@router.post("/chat")
+@router.post("/chat", response_model=ChatResponse)
 def chat(data: Question):
-    return {"answer": "해당 정보가 없습니다."}
+    return ChatService.answer(data.question)
 
 
+router.include_router(saju_router)
 router.include_router(titanic_router)
 app.include_router(router)
 app.include_router(router, prefix="/api")

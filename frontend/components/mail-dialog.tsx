@@ -6,7 +6,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { API_BASE_URL } from "@/lib/api";
+import {
+  API_BASE_URL,
+  type ApiError,
+  type MailRequest,
+  type MailResponse,
+} from "@/lib/api";
 
 type MailDialogProps = {
   open: boolean;
@@ -30,12 +35,12 @@ export function MailDialog({ open, onOpenChange }: MailDialogProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: form.get("email"),
-          subject: form.get("subject"),
-          message: form.get("message"),
-        }),
+          email: String(form.get("email") ?? ""),
+          subject: String(form.get("subject") ?? ""),
+          message: String(form.get("message") ?? ""),
+        } satisfies MailRequest),
       });
-      const data: { ok?: boolean; detail?: unknown } | null = await response
+      const data: (Partial<MailResponse> & ApiError) | null = await response
         .json()
         .catch(() => null);
 

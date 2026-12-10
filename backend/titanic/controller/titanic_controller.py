@@ -1,10 +1,20 @@
 from fastapi import APIRouter
+from pydantic import BaseModel
 
 from titanic.service.titanic_service import TitanicService
 
 router = APIRouter()
 
-@router.get("/titanic")
+
+# 키는 TitanicService.extract_train_data()와 프론트 DATA_SUMMARY의 key와 같아야 합니다.
+class TitanicSummary(BaseModel):
+    count: int
+    test_count: int
+    survivor_count: int
+    survival_rate: float
+
+
+@router.get("/titanic", response_model=TitanicSummary)
 async def get_titanic():
     return TitanicService.extract_train_data()
 
