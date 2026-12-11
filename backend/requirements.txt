@@ -2,6 +2,3 @@ fastapi
 uvicorn
 httpx
 python-dotenv
-scikit-learn
-pandas
-seaborn
