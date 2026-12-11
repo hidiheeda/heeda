@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { API_BASE_URL } from "@/lib/api";
+import { api } from "@/lib/api";
 
 // key는 백엔드 TitanicService.extract_train_data()가 돌려주는 키와 같아야 합니다.
 const DATA_SUMMARY = [
-  { label: "학습 데이터", key: "count", unit: "명" },
-  { label: "테스트 데이터", key: "test_count", unit: "명" },
-  { label: "학습 데이터 생존자", key: "survivor_count", unit: "명" },
+  { label: "학습 데이터", key: "count", unit: "명", href: "/titanic/passengers" },
+  { label: "테스트 데이터", key: "test_count", unit: "명", href: "/titanic/test" },
+  { label: "학습 데이터 생존자", key: "survivor_count", unit: "명", href: "/titanic/survivors" },
   { label: "학습 데이터 생존율", key: "survival_rate", unit: "%" },
 ] as const;
 
@@ -21,10 +22,7 @@ export function TitanicStats() {
   useEffect(() => {
     async function loadStats() {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/titanic`);
-        if (!response.ok) throw new Error();
-        const data: TitanicSummary = await response.json();
-        setSummary(data);
+        setSummary(await api<TitanicSummary>("/titanic"));
       } catch {
         setStatsFailed(true);
       }
@@ -48,8 +46,17 @@ export function TitanicStats() {
             >
               <dt className="text-sm break-keep text-foreground/80">{item.label}</dt>
               <dd className="text-lg font-bold">
-                {summary[item.key]}
-                {item.unit}
+                {"href" in item ? (
+                  <Link href={item.href} className="underline underline-offset-4 hover:text-primary">
+                    {summary[item.key]}
+                    {item.unit}
+                  </Link>
+                ) : (
+                  <>
+                    {summary[item.key]}
+                    {item.unit}
+                  </>
+                )}
               </dd>
             </div>
           ))}

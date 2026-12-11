@@ -1,9 +1,47 @@
 // 백엔드(FastAPI) 주소입니다. 비어 있으면 같은 도메인의 /api 를 사용합니다(로컬 개발).
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "")
 
-// API 계약: 백엔드 Pydantic 모델(backend/main.py, saju_controller.py)과 같은 키를 씁니다.
-export type ApiError = { detail?: unknown }
+// 백엔드가 실패 응답(4xx/5xx)을 보냈을 때 던지는 에러입니다.
+export class ApiError extends Error {
+    constructor(public readonly status: number, message: string) {
+        super(message)
+    }
+}
 
+// 모든 백엔드 요청은 이 함수를 거칩니다. body가 있으면 POST, 없으면 GET으로 보냅니다.
+// path 예: "/chat" → `${API_BASE_URL}/api/chat`
+export async function api<T>(path: string, body?: unknown): Promise<T> {
+    let response: Response
+
+    try {
+        response = await fetch(`${API_BASE_URL}/api${path}`, {
+            method: body === undefined ? "GET" : "POST",
+            headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        })
+    } catch {
+        throw new Error("백엔드에 연결할 수 없습니다.")
+    }   
+
+    if (!response.ok) {
+        const errorBody: { detail?: unknown } | null = await response.json().catch(() => null)
+        const detail =
+            typeof errorBody?.detail === "string"
+                ? errorBody.detail
+                : response.status >= 500
+                    ? "백엔드에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요."
+                    : "요청에 실패했습니다."
+        throw new ApiError(response.status, detail)
+    }
+
+    try {
+        return (await response.json()) as T
+    } catch {
+        throw new Error("백엔드 응답을 읽을 수 없습니다. API 주소를 확인하세요.")
+    }
+}
+
+// API 계약: 백엔드 Pydantic 모델(backend/main.py, saju_controller.py)과 같은 키를 씁니다.
 export type ChatRequest = { question: string }
 export type ChatResponse = { answer: string }
 

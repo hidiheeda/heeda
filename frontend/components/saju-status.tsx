@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_BASE_URL, type HealthResponse } from "@/lib/api";
+import { api, type HealthResponse } from "@/lib/api";
 
 // 사주 백엔드(/health)에 연결되는지 확인해 보여 줍니다.
 export function SajuStatus() {
@@ -10,9 +10,7 @@ export function SajuStatus() {
   useEffect(() => {
     async function checkHealth() {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/saju/health`);
-        if (!response.ok) throw new Error();
-        const data: HealthResponse = await response.json();
+        const data = await api<HealthResponse>("/saju/health");
         setStatus(data.status === "ok" ? "ok" : "failed");
       } catch {
         setStatus("failed");

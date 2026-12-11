@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/lib/stores";
-import { API_BASE_URL, type ChatRequest, type ChatResponse } from "@/lib/api";
+import { api, type ChatRequest, type ChatResponse } from "@/lib/api";
 
 type Role = "user" | "assistant" | "error";
 type Message = { role: Role; text: string };
@@ -38,22 +38,20 @@ export function Chat() {
     setSending(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text } satisfies ChatRequest),
-      });
-      if (!response.ok) throw new Error("요청 실패");
-
-      const { answer }: ChatResponse = await response.json();
+      const { answer } = await api<ChatResponse>("/chat", {
+        question: text,
+      } satisfies ChatRequest);
       setMessages((previous) => [
         ...previous,
         { role: "assistant", text: answer },
       ]);
-    } catch {
+    } catch (error) {
       setMessages((previous) => [
         ...previous,
-        { role: "error", text: "백엔드에 연결할 수 없습니다." },
+        {
+          role: "error",
+          text: error instanceof Error ? error.message : "백엔드에 연결할 수 없습니다.",
+        },
       ]);
     } finally {
       setSending(false);

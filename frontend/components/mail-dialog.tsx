@@ -6,12 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  API_BASE_URL,
-  type ApiError,
-  type MailRequest,
-  type MailResponse,
-} from "@/lib/api";
+import { api, type MailRequest, type MailResponse } from "@/lib/api";
 
 type MailDialogProps = {
   open: boolean;
@@ -31,31 +26,20 @@ export function MailDialog({ open, onOpenChange }: MailDialogProps) {
     setStatus("sending");
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/mail`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: String(form.get("email") ?? ""),
-          subject: String(form.get("subject") ?? ""),
-          message: String(form.get("message") ?? ""),
-        } satisfies MailRequest),
-      });
-      const data: (Partial<MailResponse> & ApiError) | null = await response
-        .json()
-        .catch(() => null);
+      const data = await api<MailResponse>("/mail", {
+        email: String(form.get("email") ?? ""),
+        subject: String(form.get("subject") ?? ""),
+        message: String(form.get("message") ?? ""),
+      } satisfies MailRequest);
 
-      if (!response.ok || !data?.ok) {
-        setError(
-          typeof data?.detail === "string"
-            ? data.detail
-            : "메일을 보내지 못했습니다.",
-        );
+      if (!data.ok) {
+        setError("메일을 보내지 못했습니다.");
         setStatus("idle");
         return;
       }
       setStatus("sent");
-    } catch {
-      setError("서버에 연결할 수 없습니다.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "서버에 연결할 수 없습니다.");
       setStatus("idle");
     }
   }

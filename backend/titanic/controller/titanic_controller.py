@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from titanic.model import passenger
 from titanic.service.titanic_service import TitanicService
 
 router = APIRouter()
@@ -29,3 +30,19 @@ if __name__ == "__main__":
     app = FastAPI()
     app.include_router(router)
     uvicorn.run(app)
+    
+@router.get("/titanic/")
+def get_taitanic() -> dict[str, int | float]:
+    return TitanicService().extract_train_data()
+    
+@router.get("/titanic/train")
+def get_train_passengers():
+    return None
+
+@router.get("/titanic/test")
+def get_test_passengers():
+    return None
+
+@router.get("/titanic/survivors")
+def get_survivors():
+    return None

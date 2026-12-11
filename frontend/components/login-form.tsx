@@ -20,12 +20,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/lib/stores"
-import {
-  API_BASE_URL,
-  type ApiError,
-  type LoginRequest,
-  type LoginResponse,
-} from "@/lib/api"
+import { api, type LoginRequest, type LoginResponse } from "@/lib/api"
 
 // 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꾸고 관리자 화면으로 이동합니다.
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
@@ -43,25 +38,22 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
     setLoading(true)
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password } satisfies LoginRequest),
-      })
-      const data: (Partial<LoginResponse> & ApiError) | null =
-        await response.json().catch(() => null)
+      const data = await api<LoginResponse>("/login", {
+        email,
+        password,
+      } satisfies LoginRequest)
 
-      if (!response.ok || !data?.ok) {
-        setErrorMessage(
-          typeof data?.detail === "string" ? data.detail : "로그인에 실패했습니다."
-        )
+      if (!data.ok) {
+        setErrorMessage("로그인에 실패했습니다.")
         return
       }
 
-      login(data.email ?? email)
+      login(data.email)
       router.push("/admin")
-    } catch {
-      setErrorMessage("백엔드 인증 서버에 연결할 수 없습니다.")
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "백엔드 인증 서버에 연결할 수 없습니다."
+      )
     } finally {
       setLoading(false)
     }

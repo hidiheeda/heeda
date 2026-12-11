@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { Ship } from "lucide-react";
 import titanicHero from "@/assets/titanic-hero.png";
+import { TitanicHeader } from "@/components/titanic-header";
 import { TitanicPredictor } from "@/components/titanic-predictor";
 import { TitanicStats } from "@/components/titanic-stats";
 
@@ -35,22 +35,7 @@ export default function TitanicPage() {
           aria-labelledby="titanic-title"
           className="rounded-2xl border border-border bg-card p-4"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-border pb-4">
-            <div className="flex items-center gap-2.5">
-              <Ship className="size-6 shrink-0 stroke-[1.5] text-foreground/80" aria-hidden="true" />
-              <div>
-                <h1 id="titanic-title" className="text-lg font-bold break-keep sm:text-xl">
-                  타이타닉 생존자 예측
-                </h1>
-                <p className="text-xs text-foreground/80 sm:text-sm">
-                  Titanic · Machine Learning Project
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs">
-              실습 프로젝트 01
-            </span>
-          </header>
+          <TitanicHeader />
 
           <ol className="grid grid-cols-2 gap-2 py-4 text-sm sm:flex sm:justify-between">
             {STEPS.map((step, index) => (
