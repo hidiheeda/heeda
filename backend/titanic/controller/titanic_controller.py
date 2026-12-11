@@ -32,7 +32,7 @@ if __name__ == "__main__":
     uvicorn.run(app)
     
 @router.get("/titanic/")
-def get_taitanic() -> dict[str, int | float]:
+def get_titanic_summary() -> dict[str, int | float]:
     return TitanicService().extract_train_data()
     
 @router.get("/titanic/train")
