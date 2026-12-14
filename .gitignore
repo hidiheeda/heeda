@@ -6,7 +6,7 @@ __pycache__/
 .vercel/
 .env.local
 *.tsbuildinfo
-
+vault/
 
 ## 로컬 환경 설정
 .env

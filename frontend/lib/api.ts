@@ -9,15 +9,20 @@ export class ApiError extends Error {
 }
 
 // 모든 백엔드 요청은 이 함수를 거칩니다. body가 있으면 POST, 없으면 GET으로 보냅니다.
+// body가 파일(Blob)이면 JSON으로 바꾸지 않고 파일 그대로 보냅니다.
 // path 예: "/chat" → `${API_BASE_URL}/api/chat`
 export async function api<T>(path: string, body?: unknown): Promise<T> {
+    const isFile = body instanceof Blob
     let response: Response
 
     try {
         response = await fetch(`${API_BASE_URL}/api${path}`, {
             method: body === undefined ? "GET" : "POST",
-            headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-            body: body === undefined ? undefined : JSON.stringify(body),
+            headers:
+                body === undefined
+                    ? undefined
+                    : { "Content-Type": isFile ? "application/octet-stream" : "application/json" },
+            body: body === undefined ? undefined : isFile ? body : JSON.stringify(body),
         })
     } catch {
         throw new Error("백엔드에 연결할 수 없습니다.")
@@ -48,7 +53,22 @@ export type ChatResponse = { answer: string }
 export type LoginRequest = { email: string; password: string }
 export type LoginResponse = { ok: boolean; email: string }
 
+export type LogoutResponse = { ok: boolean }
+
+export type MessageRequest = { content: string }
+export type MessageSendResponse = { ok: boolean }
+export type MessageItem = {
+    id: number
+    nickname: string
+    content: string
+    created_at: string
+    is_mine: boolean
+}
+export type MessageListResponse = { messages: MessageItem[] }
+
 export type MailRequest = { email: string; subject: string; message: string }
 export type MailResponse = { ok: boolean }
+
+export type FeatureUploadResponse = { file_name: string; size: number; csv_file_name: string | null }
 
 export type HealthResponse = { status: string }

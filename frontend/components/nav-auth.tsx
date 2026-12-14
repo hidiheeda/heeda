@@ -1,16 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/lib/stores";
+import { api, type LogoutResponse } from "@/lib/api";
 
 // 로그인 상태에 따라 바뀌는 네비바 오른쪽 버튼들입니다.
 export function NavAuth() {
   const router = useRouter();
   const loggedIn = useAuthStore((state) => state.loggedIn);
   const logout = useAuthStore((state) => state.logout);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+
+  // 로그인 쿠키는 백엔드만 지울 수 있어서, 백엔드가 성공했을 때만 로그아웃합니다.
+  async function handleLogout() {
+    try {
+      await api<LogoutResponse>("/logout", {});
+      setLogoutFailed(false);
+      logout();
+      router.push("/");
+    } catch {
+      setLogoutFailed(true);
+    }
+  }
 
   return (
     <>
@@ -21,19 +36,12 @@ export function NavAuth() {
       >
         <User className="size-5 stroke-[1.75]" />
       </Link>
-      {loggedIn ? (
+      {loggedIn && (
         <Button
           variant="outline"
-          onClick={() => {
-            logout();
-            router.push("/");
-          }}
+          onClick={handleLogout}
         >
-          로그아웃
-        </Button>
-      ) : (
-        <Button variant="outline" onClick={() => router.push("/login")}>
-          로그인
+          {logoutFailed ? "로그아웃 실패, 다시 시도" : "로그아웃"}
         </Button>
       )}
     </>

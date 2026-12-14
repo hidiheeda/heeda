@@ -3,14 +3,17 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from auth.service.auth_service import AuthService
 from chat.service.chat_service import ChatService
+from launcher.feature.controller.feature_controller import router as feature_router
 from mail.service.mail_service import MailService
-from saju.controller.saju_controller import router as saju_router
+from message.controller.message_controller import router as message_router
+# 사주는 최상위 saju/ 폴더로 옮기는 중이라 잠시 막아 둡니다.
+# from saju.controller.saju_controller import router as saju_router
 from titanic.controller.titanic_controller import router as titanic_router
 
 # 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
@@ -59,6 +62,10 @@ class LoginResponse(BaseModel):
     email: str
 
 
+class LogoutResponse(BaseModel):
+    ok: bool
+
+
 class MailRequest(BaseModel):
     email: str
     subject: str
@@ -70,8 +77,24 @@ class MailResponse(BaseModel):
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(data: LoginRequest):
-    return AuthService.login(data.email, data.password)
+def login(data: LoginRequest, response: Response):
+    result = AuthService.login(data.email, data.password)
+    # 자바스크립트가 읽을 수 없는 쿠키에 담습니다. 배포(HTTPS)에서는 secure를 켭니다.
+    response.set_cookie(
+        "access_token",
+        result["access_token"],
+        max_age=result["expires_in"],
+        httponly=True,
+        samesite="lax",
+        secure=bool(vercel_url),
+    )
+    return LoginResponse(ok=result["ok"], email=result["email"])
+
+
+@router.post("/logout", response_model=LogoutResponse)
+def logout(response: Response):
+    response.delete_cookie("access_token")
+    return {"ok": True}
 
 
 @router.post("/mail", response_model=MailResponse)
@@ -84,7 +107,9 @@ def chat(data: Question):
     return ChatService.answer(data.question)
 
 
-router.include_router(saju_router)
+router.include_router(feature_router)
+router.include_router(message_router)
+# router.include_router(saju_router)
 router.include_router(titanic_router)
 app.include_router(router)
 app.include_router(router, prefix="/api")

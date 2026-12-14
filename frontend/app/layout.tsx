@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { NavBar } from "@/components/nav-bar";
-import { RemoteControl } from "@/components/remote-control";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
@@ -25,13 +25,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <div className="min-h-dvh flex flex-col bg-background text-foreground">
-          <RemoteControl />
           <NavBar />
           <div className="page-container flex flex-1 flex-col pb-8 sm:pb-4">
             {children}
           </div>
-          <footer className="h-10 w-full shrink-0 border-t border-foreground/70" />
         </div>
+        <SiteFooter />
       </body>
     </html>
   );

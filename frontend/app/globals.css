@@ -47,9 +47,9 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* 상단 바와 모든 페이지가 함께 쓰는 폭과 좌우 여백. sm~xl에서는 오른쪽 리모콘 자리를 비웁니다. */
+/* 상단 바와 모든 페이지가 함께 쓰는 폭과 좌우 여백. */
 @utility page-container {
-    @apply mx-auto w-full max-w-5xl px-4 sm:pl-6 sm:pr-20 xl:pr-6;
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
 }
 
 :root {

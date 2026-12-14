@@ -62,6 +62,12 @@ export function TitanicStats() {
           ))}
         </dl>
       )}
+      <Link
+        href="/titanic/features"
+        className="mt-3 inline-block text-sm underline underline-offset-4 hover:text-primary"
+      >
+        피처 엔지니어링
+      </Link>
     </>
   );
 }

@@ -1,11 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Home, Search, Ship } from "lucide-react";
+import { Search } from "lucide-react";
+import logo from "@/app/icon1.png";
+import { AppLauncher } from "@/components/app-launcher";
 import { NavAuth } from "@/components/nav-auth";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { YinYangIcon } from "@/components/yin-yang-icon";
 
 const NAV_LINK_CLASS =
-  "flex items-center gap-1 rounded-md px-1 py-1.5 sm:gap-1.5 sm:px-1.5 hover:bg-muted transition-colors";
+  "flex items-center gap-1 rounded-md px-1 py-0.5 sm:gap-1.5 sm:px-1.5 hover:bg-muted transition-colors";
 
 export function NavBar() {
   return (
@@ -19,22 +21,15 @@ export function NavBar() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-2.5">
               <Link href="/" aria-label="희다 홈" className={`-ml-1 sm:-ml-1.5 ${NAV_LINK_CLASS}`}>
-                <Home className="size-5 stroke-[1.75]" aria-hidden="true" />
+                <Image src={logo} alt="" width={28} height={28} className="size-7 dark:invert" />
                 <span className="text-sm font-medium max-[359px]:hidden">희다</span>
-              </Link>
-              <Link href="/titanic" aria-label="타이타닉" className={NAV_LINK_CLASS}>
-                <Ship className="size-5 stroke-[1.75]" aria-hidden="true" />
-                <span className="text-sm font-medium max-[359px]:hidden">타이타닉</span>
-              </Link>
-              <Link href="/saju" aria-label="사주" className={NAV_LINK_CLASS}>
-                <YinYangIcon className="size-5 stroke-[1.75]" />
-                <span className="text-sm font-medium max-[359px]:hidden">사주</span>
               </Link>
             </div>
 
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-2.5">
               <NavAuth />
               <ThemeToggle />
+              <AppLauncher />
             </div>
           </div>
 

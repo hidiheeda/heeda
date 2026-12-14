@@ -1,0 +1,262 @@
+/* 간단 이펍 제작 — 모든 규칙을 .epub-studio 안으로 가둬 홈페이지 스타일과 섞이지 않게 한다.
+   높이는 --studio-height (기본 100vh) 로 정한다. 글꼴은 홈페이지에 Space Grotesk·Inter·JetBrains Mono 를 넣으면 쓰고, 없으면 시스템 글꼴로 대신한다. */
+.epub-studio{height:var(--studio-height,100vh);position:relative;isolation:isolate}
+/* 창이 열려 있을 때는 홈페이지 상단 바(z-30)보다 앞에 보이게 한다 */
+.epub-studio:has(:is(.menu-wrap,.ep):not([hidden])){z-index:40}
+/* VOICE: 조용하고 또렷한 작업 도구. 자주 쓰는 것은 늘 보이고, 드문 것은 한 번 눌러 펼친다.
+   IDEA: 출판 작업대 — 왼쪽은 책(표지·개요), 가운데는 원고, 오른쪽은 인쇄 교정지처럼 결과를 보는 받침.
+   PICTURE: 오른쪽 미리보기 받침 위의 흰 지면. 가운데 원고는 넓게, 줄 간격 넉넉히.
+   COLOUR/TYPE: 흰 바탕 + 먹색 + 민트 하나. Space Grotesk 로고, Inter 본문, JetBrains Mono 코드.
+   LAYOUT: 상단 바(로고·작업 방식 탭·열기·저장·책 정보·도움말) → 3단(책·개요 | 편집기 | 보기). 900px 아래는 위아래로. */
+.epub-studio{--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#141414,#f2f2f2);--sub:light-dark(#5f6368,#a3a3a3);--line:light-dark(#e3e3e0,#272727);--pane:light-dark(#f6f6f3,#161616);--hover:light-dark(#eeeeea,#1f1f1f);--mint:#b8f5d0;--mint-ink:light-dark(#0a5c33,#b8f5d0);--warn:light-dark(#9a3412,#fdba74);--stage:light-dark(#1b1b1b,#1b1b1b)}
+/* 밝기는 홈페이지의 라이트·다크모드(html 의 color-scheme)를 그대로 물려받는다 */
+.epub-studio *{box-sizing:border-box;min-width:0}
+.epub-studio{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.epub-studio button{font:inherit;cursor:pointer;color:inherit}
+.epub-studio :focus-visible{outline:2px solid var(--mint-ink);outline-offset:2px}
+.epub-studio [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.epub-studio *,.epub-studio *::before,.epub-studio *::after{animation:none!important;transition:none!important}}
+.epub-studio .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(1.6vw,14px);border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:12}
+.epub-studio .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.epub-studio .top h1{font:700 21px/1 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.epub-studio .sync{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.epub-studio .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.epub-studio .sync[data-state=ok]::before{background:#22c55e}.epub-studio .sync[data-state=wait]::before{background:#eab308}
+.epub-studio .sync[data-state=warn]{color:var(--warn)}.epub-studio .sync[data-state=warn]::before{background:var(--warn)}
+.epub-studio .modes{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--pane);border:1px solid var(--line)}
+.epub-studio .modes [role=tab]{min-height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--sub);font-size:14px;font-weight:600}
+.epub-studio .modes [role=tab][aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.epub-studio .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-inline-start:auto}
+.epub-studio .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.epub-studio .btn:hover:not(:disabled){background:var(--hover)}
+.epub-studio .btn:disabled{opacity:.55;cursor:progress}
+.epub-studio .btn svg{flex:none}
+.epub-studio .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.epub-studio .btn.main:hover:not(:disabled){background:var(--ink);opacity:.88}
+.epub-studio .btn.mint{background:var(--mint);color:#0a3d22;border-color:var(--mint)}
+.epub-studio .btn.mint:hover:not(:disabled){background:#a5efc2}
+.epub-studio .btn small{font-weight:400;font-size:12px;opacity:.75}
+.epub-studio .btn[aria-pressed=true]{background:var(--mint);color:#0a3d22;border-color:var(--mint)}
+.epub-studio .icon-btn{width:40px;padding:0}
+.epub-studio .dd-wrap{position:relative;display:inline-flex}
+.epub-studio .dd-wrap>.btn:first-child{border-start-end-radius:0;border-end-end-radius:0}
+.epub-studio .dd-wrap>.caret{width:34px;padding:0;border-start-start-radius:0;border-end-start-radius:0;border-inline-start-width:0}
+.epub-studio .dd-wrap>.btn.main+.caret{border-inline-start:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.epub-studio .dd{position:absolute;inset-block-start:calc(100% + 6px);inset-inline-end:0;z-index:30;min-width:290px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.18);display:grid;gap:2px}
+.epub-studio .dd button{display:grid;gap:1px;text-align:start;padding:9px 12px;border:0;border-radius:8px;background:transparent;font-size:14px;font-weight:600}
+.epub-studio .dd button small{font-weight:400;font-size:12px;color:var(--sub)}
+.epub-studio .dd button:hover,.epub-studio .dd button:focus-visible{background:var(--hover);outline:none}
+.epub-studio .dd hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.epub-studio #ddOpen{inset-inline-start:0;inset-inline-end:auto}
+@media(max-width:700px){.epub-studio #ddOpen,.epub-studio #ddSave{position:fixed;inset-inline:12px;inset-block-start:var(--ddTop,150px);min-width:0}}
+.epub-studio .dd .kbd{float:inline-end;font:500 11px "JetBrains Mono",monospace;color:var(--sub);margin-inline-start:12px}
+.epub-studio .snack{position:fixed;inset-inline:0;inset-block-end:18px;z-index:40;display:flex;justify-content:center;pointer-events:none}
+.epub-studio .snack>div{display:flex;align-items:center;gap:10px;max-width:min(680px,calc(100vw - 24px));padding:10px 14px 10px 16px;border-radius:12px;background:#141414;color:#fff;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:auto;animation:epub-studio-up .18s ease-out}
+@keyframes epub-studio-up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.epub-studio .undo{padding:4px 10px;border:1px solid #555;border-radius:8px;background:transparent;color:var(--mint);font-size:13px;font-weight:700}
+.epub-studio .drop{position:fixed;inset:8px;z-index:50;display:grid;place-content:center;gap:6px;text-align:center;border:3px dashed var(--mint-ink);border-radius:14px;background:color-mix(in srgb,var(--mint) 90%,transparent);color:#0a3d22;pointer-events:none}
+.epub-studio .drop strong{font:700 24px "Space Grotesk",Inter,sans-serif}.epub-studio .drop span{font-size:14px}
+.epub-studio.dragging iframe{pointer-events:none}
+.epub-studio .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.epub-studio .seg button{min-height:34px;padding:0 12px;border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:500}
+.epub-studio .seg button[aria-pressed=true]{background:var(--mint);color:#0a3d22;font-weight:700}
+.epub-studio .hint-btn{border:0;background:none;padding:0;color:var(--mint-ink);font:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.epub-studio .top{gap:8px}.epub-studio .top h1{font-size:18px}.epub-studio .brand{width:100%;justify-content:space-between}.epub-studio .modes{flex:1}.epub-studio .modes [role=tab]{flex:1;padding:0 10px}.epub-studio .actions{width:100%;margin-inline-start:0;gap:6px}.epub-studio .actions .btn{padding:0 10px}.epub-studio .actions .dd-wrap:nth-child(2){flex:1}.epub-studio .actions .dd-wrap:nth-child(2)>.btn:first-child{flex:1}.epub-studio .dd-wrap>.caret{width:30px}.epub-studio .btn .lbl-long{display:none}.epub-studio .dd{min-width:min(290px,calc(100vw - 28px))}}
+.epub-studio .menu-wrap{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35)}
+.epub-studio .menu{position:absolute;inset-block:0;inset-inline-end:0;width:min(440px,100%);background:var(--bg);color:var(--ink);box-shadow:-18px 0 50px rgba(0,0,0,.25);display:flex;flex-direction:column;animation:epub-studio-slide .2s ease-out}
+@keyframes epub-studio-slide{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+.epub-studio .menu-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 14px 20px;border-bottom:1px solid var(--line)}
+.epub-studio .menu-head h2{font:700 20px/1.1 "Space Grotesk",Inter,sans-serif;margin:0}
+.epub-studio .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;line-height:1}
+.epub-studio .menu-body{flex:1;overflow:auto;padding:12px 20px 28px}
+.epub-studio .quick{display:grid;gap:8px;margin:0 0 16px;padding:14px 16px;border-radius:12px;background:var(--pane);font-size:14px}
+.epub-studio .quick ol{margin:0;padding-inline-start:20px}.epub-studio .quick li{margin:3px 0}
+.epub-studio .quick .keys{color:var(--sub);font-size:13px}
+.epub-studio .help details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.epub-studio .help summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style-position:inside}
+.epub-studio .help details[open] summary{border-bottom:1px solid var(--line);background:var(--pane);border-radius:10px 10px 0 0}
+.epub-studio .help .in{padding:10px 14px 14px;font-size:14px;line-height:1.65}
+.epub-studio .help .in p{margin:0 0 8px}.epub-studio .help .in ul{margin:0 0 8px;padding-inline-start:18px}.epub-studio .help .in li{margin:3px 0}
+.epub-studio .help pre{margin:6px 0 10px;padding:10px 12px;border-radius:8px;background:var(--pane);border:1px solid var(--line);font:13px/1.55 "JetBrains Mono",monospace;overflow-x:auto}
+.epub-studio .help code,.epub-studio .quick code{font:13px "JetBrains Mono",monospace;background:var(--pane);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.epub-studio .help .ok{color:var(--mint-ink);font-weight:600}
+.epub-studio .work{flex:1;display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr) minmax(0,1fr);min-height:0}
+/* 왼쪽: 책 카드 + 개요 */
+.epub-studio .side{display:flex;flex-direction:column;min-height:0;background:var(--pane);border-inline-end:1px solid var(--line)}
+.epub-studio .bookcard{display:flex;gap:12px;align-items:center;margin:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:start}
+.epub-studio .bookcard:hover{border-color:var(--ink)}
+.epub-studio .bc-cover{flex:none;width:52px;height:74px;border-radius:4px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,var(--mint),#7fd8a8);color:#0a3d22;font-size:11px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.epub-studio .bc-cover img{width:100%;height:100%;object-fit:cover}
+.epub-studio .bc-text{display:grid;gap:2px}
+.epub-studio .bc-text b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.epub-studio .bc-text span{font-size:13px;color:var(--sub)}
+.epub-studio .bc-text small{font-size:12px;color:var(--sub)}
+.epub-studio .side-h{display:flex;align-items:baseline;justify-content:space-between;padding:6px 16px 6px}
+.epub-studio .side-h h2{margin:0;font-size:13px;font-weight:700;color:var(--sub)}
+.epub-studio .side-h span{font-size:12px;color:var(--sub)}
+.epub-studio .outline{flex:1;min-height:0;overflow:auto;padding:0 8px 16px}
+.epub-studio .ol-i{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:5px 8px 5px calc(8px + (var(--l,1) - 1) * 14px);border:0;border-radius:7px;background:transparent;text-align:start;font-size:14px;line-height:1.35}
+.epub-studio .ol-i:hover{background:var(--hover)}
+.epub-studio .ol-i .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.epub-studio .ol-i .tag{flex:none;font:600 10px "JetBrains Mono",monospace;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.epub-studio .ol-i.olep{margin-top:8px;font-weight:700}
+.epub-studio .ol-i.olep .tag{background:var(--mint);color:#0a3d22;border-color:var(--mint)}
+.epub-studio .ol-i.olsp{min-height:26px;font-size:12px;color:var(--sub)}
+.epub-studio .ol-i.olsp::before,.epub-studio .ol-i.olsp::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.epub-studio .ol-empty{padding:10px 16px;font-size:13px;color:var(--sub)}
+/* 가운데: 편집기 */
+.epub-studio .editor{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}
+.epub-studio .ed-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.epub-studio .etabs{display:flex;gap:2px}
+.epub-studio .etabs [role=tab]{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--sub);font:600 13px "JetBrains Mono",monospace}
+.epub-studio .etabs [role=tab] small{font:400 11px Inter,sans-serif;margin-inline-start:4px}
+.epub-studio .etabs [role=tab][aria-selected=true]{background:var(--pane);color:var(--ink);box-shadow:inset 0 -2px 0 var(--mint-ink)}
+.epub-studio .ed-tools{display:flex;flex-wrap:wrap;gap:4px}
+.epub-studio .tool{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;font-weight:600}
+.epub-studio .tool:hover{background:var(--hover)}
+.epub-studio .tool.q{width:32px;padding:0;color:var(--sub)}
+.epub-studio .editor textarea{flex:1;width:100%;resize:none;border:0;margin:0;padding:16px 18px;background:var(--bg);color:var(--ink);font:14.5px/1.7 "JetBrains Mono",ui-monospace,monospace;tab-size:2;white-space:pre;overflow:auto}
+.epub-studio .editor textarea:focus{outline:none;box-shadow:inset 3px 0 0 var(--mint)}
+/* 오른쪽: 보기 */
+.epub-studio .view{display:flex;flex-direction:column;background:var(--stage);min-height:0}
+.epub-studio .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px}
+.epub-studio .tabs [role=tab]{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#b3b3b3;font-size:13px;font-weight:600}
+.epub-studio .tabs [role=tab]:hover{color:#fff}
+.epub-studio .tabs [role=tab][aria-selected=true]{background:#333;color:#fff}
+.epub-studio .tabs .seg{margin-inline-start:auto;border-color:#3a3a3a}
+.epub-studio .tabs .seg button{color:#bdbdbd;min-height:32px}
+.epub-studio .tabs .seg button[aria-pressed=true]{color:#0a3d22}
+.epub-studio .stage{flex:1;display:flex;justify-content:center;padding:0 14px 14px;overflow:auto;min-height:0}
+.epub-studio .frame{width:100%;height:100%;min-height:320px;background:#fff;border:0;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:width .25s ease}
+.epub-studio .fv{flex:1;display:flex;flex-direction:column;min-height:0}
+.epub-studio .fv-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:2px 2px 10px;color:#d4d4d4;font-size:12px}
+.epub-studio .fv-head code{font:600 13px "JetBrains Mono",monospace;color:#fff;overflow-wrap:anywhere}
+.epub-studio .fv-head .seg{margin-inline-start:auto;border-color:#3a3a3a}.epub-studio .fv-head .seg button{min-height:30px;color:#bdbdbd;font-size:12px}
+.epub-studio .fv-head .seg button[aria-pressed=true]{color:#0a3d22}
+.epub-studio .fv-body{flex:1;min-height:0;overflow:auto;background:#0a0a0a;border-radius:8px;border:1px solid #2a2a2a}
+.epub-studio .fv-body pre{margin:0;padding:14px;color:#e8e8e8;font:13px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.epub-studio .fv-body img{display:block;max-width:calc(100% - 32px);max-height:calc(100% - 32px);margin:16px auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.epub-studio .fv-body iframe{display:block;width:100%;height:100%;min-height:420px;border:0;background:#fff}
+.epub-studio .fv-empty{height:100%;display:grid;place-content:center;gap:6px;text-align:center;color:#a3a3a3;font-size:14px;padding:24px}
+.epub-studio .fv-empty b{color:#fff;font-size:16px}
+/* 목차 구성 */
+.epub-studio .tc{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 14px 14px;color:#e8e8e8}
+.epub-studio .tc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:2px 2px 10px}
+.epub-studio .tc-head b{font-size:15px;color:#fff}
+.epub-studio #tocSum{margin-inline-start:8px;font-size:12px;color:#a3a3a3}
+.epub-studio .tc-lv{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:#a3a3a3}
+.epub-studio .tc-lv span{margin-inline-end:4px}
+.epub-studio .tc-lv button{min-width:38px;min-height:32px;border-radius:8px;border:1px solid #3a3a3a;background:transparent;color:#bdbdbd;font:600 12px "JetBrains Mono",monospace}
+.epub-studio .tc-lv button[aria-pressed=true]{background:var(--mint);color:#0a3d22;border-color:var(--mint)}
+.epub-studio .tc-lv .tc-reset{font:500 12px Inter,sans-serif;margin-inline-start:6px;padding:0 10px}
+.epub-studio .tc-body{flex:1;min-height:0;overflow:auto;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:8px;padding:8px}
+.epub-studio .tc-book{font:600 13px "JetBrains Mono",monospace;color:#fff;padding:12px 8px 6px}
+.epub-studio .tc-book:first-child{padding-top:4px}
+.epub-studio .tr{display:flex;align-items:center;gap:6px;padding:4px 6px 4px calc(6px + (var(--d,1) - 1) * 22px);border-radius:8px}
+.epub-studio .tr:hover{background:#151515}
+.epub-studio .tr.off .tag,.epub-studio .tr.off .lbl{opacity:.45;text-decoration:line-through}
+.epub-studio .tr input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--mint)}
+.epub-studio .tr .tag{flex:none;font:600 11px "JetBrains Mono",monospace;color:#a3a3a3;border:1px solid #333;border-radius:4px;padding:1px 5px}
+.epub-studio .tr .lbl{flex:1;min-width:0;min-height:38px;padding:0 10px;border:1px solid #2e2e2e;border-radius:8px;background:#141414;color:#fff;font:16px Inter,system-ui,sans-serif}
+.epub-studio .tr .lbl:focus{outline:2px solid var(--mint);outline-offset:0}
+.epub-studio .tr .ib{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid #2e2e2e;background:#141414;color:#d4d4d4;font-size:15px}
+.epub-studio .tr .ib:disabled{opacity:.3;cursor:default}
+.epub-studio .tr .rs{color:var(--mint)}
+.epub-studio .tc-none{color:#a3a3a3;font-size:14px;margin:6px 8px 10px}
+.epub-studio .tc-hint{font-size:12px;color:#a3a3a3;margin:8px 2px 0}
+@media(max-width:600px){.epub-studio .tr .tag{display:none}.epub-studio .tr{padding-inline-start:calc(4px + (var(--d,1) - 1) * 14px)}.epub-studio .tr .ib{width:32px}}
+/* EPUB 구조 탭: 트리 | 파일 보기 */
+.epub-studio .struct{flex:1;display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:10px;min-height:0;padding:0 14px 14px}
+.epub-studio .book{display:flex;flex-direction:column;min-height:0;background:var(--pane);border-radius:8px;overflow:hidden}
+.epub-studio .book-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.epub-studio .book-head b{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.epub-studio .book-head span{color:var(--sub);white-space:nowrap}
+.epub-studio .book-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.epub-studio .book-meta dt{color:var(--sub)}.epub-studio .book-meta dd{margin:0;overflow-wrap:anywhere}
+.epub-studio .book-meta .btn{grid-column:1/-1;min-height:34px;margin-top:4px;font-size:13px}
+.epub-studio .tree{flex:1;min-height:0;overflow:auto;padding:8px 6px 18px;font:13px/1.35 "JetBrains Mono",ui-monospace,monospace}
+.epub-studio .tree summary{list-style:none;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer;user-select:none}
+.epub-studio .tree summary::-webkit-details-marker{display:none}
+.epub-studio .tree summary::before{content:"▸";width:10px;flex:none;color:var(--sub);font-size:11px}
+.epub-studio .tree details[open]>summary::before{content:"▾"}
+.epub-studio .tree summary:hover,.epub-studio .tree .file:hover{background:var(--hover)}
+.epub-studio .tree .kids{margin-inline-start:13px;padding-inline-start:6px;border-inline-start:1px dashed var(--line)}
+.epub-studio .tree .file{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:5px 8px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.epub-studio .tree .file[aria-current=true]{background:var(--mint);color:#0a3d22}
+.epub-studio .tree .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.epub-studio .tree .sz{margin-inline-start:auto;flex:none;padding-inline-start:8px;color:var(--sub);font-size:11px}
+.epub-studio .tree .file[aria-current=true] .sz{color:#0a3d22}
+.epub-studio .tree .ic{flex:none;width:8px;height:8px;border-radius:2px;background:var(--sub)}
+.epub-studio .ic.k-xhtml{background:#3b82f6}.epub-studio .ic.k-css{background:#a855f7}.epub-studio .ic.k-img{background:#f59e0b}.epub-studio .ic.k-opf,.epub-studio .ic.k-ncx,.epub-studio .ic.k-xml{background:#10b981}
+.epub-studio .tree .folder{color:var(--sub)}.epub-studio .tree .bk{font-weight:600}
+.epub-studio .tree .err{flex:none;color:var(--warn);font-weight:700}
+@media(max-width:1200px){.epub-studio .work{grid-template-columns:minmax(200px,230px) minmax(0,1fr) minmax(0,1fr)}.epub-studio .struct{grid-template-columns:minmax(0,1fr)}.epub-studio .book{max-height:40vh}}
+@media(max-width:900px){
+  .epub-studio{height:auto}
+  .epub-studio .work{grid-template-columns:minmax(0,1fr)}
+  .epub-studio .side{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .epub-studio .outline{max-height:30vh}
+  .epub-studio .editor{border-inline-end:0}
+  .epub-studio .editor textarea{min-height:55vh}
+  .epub-studio .view{min-height:560px}
+  .epub-studio .frame{min-height:500px}
+}
+.epub-studio.bk-mode .work{display:none}
+.epub-studio:not(.bk-mode) .bk-only,.epub-studio.bk-mode .nm-only{display:none!important}
+.epub-studio .bk-work{flex:1;display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr) minmax(0,1fr);min-height:0}
+.epub-studio .bk-work.empty>:not(.bk-empty){display:none}
+.epub-studio .bk-work:not(.empty)>.bk-empty{display:none}
+.epub-studio .bk-empty{grid-column:1/-1;display:grid;place-items:center;padding:40px 20px;background:var(--pane)}
+.epub-studio .empty-card{width:min(520px,100%);display:grid;gap:14px;justify-items:center;text-align:center;padding:36px 28px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.epub-studio .empty-card h2{margin:0;font:700 28px/1.1 "Space Grotesk",Inter,sans-serif}
+.epub-studio .empty-card p{margin:0;color:var(--sub);font-size:15px;max-width:40ch}
+.epub-studio .empty-card .btn.big{min-height:52px;padding:0 26px;font-size:16px}
+.epub-studio .empty-book{width:84px;height:116px;border-radius:6px;background:linear-gradient(160deg,var(--mint),#69cf98);box-shadow:0 14px 26px rgba(10,92,51,.25),inset -8px 0 0 rgba(0,0,0,.08);display:grid;place-items:center;color:#0a3d22;font:700 14px "Space Grotesk",sans-serif}
+.epub-studio .bk-side{display:flex;flex-direction:column;min-height:0;background:var(--pane);border-inline-end:1px solid var(--line)}
+.epub-studio .bk-side .book-head{border-radius:0}
+.epub-studio .bk-acts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.epub-studio .bk-acts .btn{min-height:34px;padding:0 10px;font-size:13px}
+.epub-studio .bk-ed{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}
+.epub-studio .bk-edhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.epub-studio .bk-edhead code{font:600 13px "JetBrains Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+.epub-studio .bk-edhead .sp{margin-inline-start:auto}
+.epub-studio .bk-edhead .btn{min-height:32px;padding:0 10px;font-size:13px}
+.epub-studio .bk-msg{margin:0;padding:8px 12px;font-size:13px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--bg));border-bottom:1px solid var(--line)}
+.epub-studio #bkText{flex:1;width:100%;resize:none;border:0;margin:0;padding:16px 18px;background:var(--bg);color:var(--ink);font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;tab-size:2;white-space:pre;overflow:auto}
+.epub-studio #bkText:focus{outline:none;box-shadow:inset 3px 0 0 var(--mint)}
+.epub-studio .bk-bin{flex:1;display:grid;place-content:center;gap:12px;padding:20px;text-align:center;color:var(--sub);font-size:14px;min-height:0;overflow:auto}
+.epub-studio .bk-bin img{max-width:100%;max-height:52vh;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.18);background:repeating-conic-gradient(#e5e5e5 0 25%,#fff 0 50%) 0 0/16px 16px}
+.epub-studio .bk-view{display:flex;flex-direction:column;background:var(--stage);min-height:0}
+.epub-studio .bk-view .tabs span{color:#b3b3b3;font-size:12px;overflow-wrap:anywhere}
+.epub-studio .bk-sync{font-size:12px;color:var(--sub)}.epub-studio .bk-sync[data-state=warn]{color:var(--warn)}
+@media(max-width:900px){
+  .epub-studio .bk-work{grid-template-columns:minmax(0,1fr)}
+  .epub-studio .bk-side{max-height:45vh;border-inline-end:0;border-bottom:1px solid var(--line)}
+  .epub-studio .bk-ed{border-inline-end:0}.epub-studio #bkText{min-height:50vh}
+  .epub-studio .bk-view{min-height:520px}
+}
+.epub-studio .ep{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
+.epub-studio .ep-box{width:min(600px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:grid;gap:14px}
+.epub-studio .ep-box h2{font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;margin:0}
+.epub-studio .ep-row{display:grid;gap:4px;font-size:14px;font-weight:500}
+.epub-studio .ep-row input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.epub-studio .ep-cover{display:flex;gap:14px;align-items:center}
+.epub-studio .ep-thumb{flex:none;width:72px;height:104px;border-radius:6px;border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--sub);overflow:hidden;background:var(--pane)}
+.epub-studio .ep-thumb img{width:100%;height:100%;object-fit:cover}
+.epub-studio .ep-cover .btns{display:flex;flex-wrap:wrap;gap:8px}
+.epub-studio .hint{font-size:13px;color:var(--sub);margin:4px 0 0}
+.epub-studio .ep-split{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--mint);color:#0a3d22;font-size:14px;cursor:pointer}
+.epub-studio .ep-split input{width:20px;height:20px;accent-color:#0a3d22}
+.epub-studio .ep-list{font-size:13px;color:var(--sub);margin:0;overflow-wrap:anywhere}
+.epub-studio .ep-actions{display:flex;justify-content:flex-end;gap:8px}
+.epub-studio .ep-msg{font-size:13px;color:var(--warn);margin:0}
+.epub-studio .ep-row small{font-weight:400;color:var(--sub);margin-inline-start:4px}
+.epub-studio .ep-row textarea{min-height:76px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;resize:vertical}
+.epub-studio .ep-more{border:1px solid var(--line);border-radius:12px;background:var(--pane)}
+.epub-studio .ep-more summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px}
+.epub-studio .ep-more summary span{font-weight:400;font-size:13px;color:var(--sub);margin-inline-start:6px}
+.epub-studio .ep-more[open] summary{border-bottom:1px solid var(--line)}
+.epub-studio .ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px 14px 4px}
+.epub-studio .ep-grid .wide{grid-column:1/-1}
+.epub-studio .ep-more .ep-msg{padding:0 14px 12px}
+@media(max-width:600px){.epub-studio .ep-grid{grid-template-columns:minmax(0,1fr)}}
