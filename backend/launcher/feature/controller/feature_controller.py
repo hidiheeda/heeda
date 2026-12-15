@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from launcher.feature.model.feature_model import FeatureUploadResponse
-from launcher.feature.service.feature_service import FeatureService
+from ..model.feature_model import FeatureUploadResponse
+from ..service.feature_service import FeatureService
 
 router = APIRouter(prefix="/feature")
 

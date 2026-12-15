@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-// key는 백엔드 TitanicService.extract_train_data()가 돌려주는 키와 같아야 합니다.
+// key는 백엔드 ExtractService.extract_train_data()가 돌려주는 키와 같아야 합니다.
 const DATA_SUMMARY = [
   { label: "학습 데이터", key: "count", unit: "명", href: "/titanic/passengers" },
   { label: "테스트 데이터", key: "test_count", unit: "명", href: "/titanic/test" },
@@ -63,7 +63,7 @@ export function TitanicStats() {
         </dl>
       )}
       <Link
-        href="/titanic/features"
+        href="#titanic-features"
         className="mt-3 inline-block text-sm underline underline-offset-4 hover:text-primary"
       >
         피처 엔지니어링

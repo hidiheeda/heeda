@@ -1,250 +1,139 @@
-import csv
-import logging
-import math
-import statistics
-from collections import Counter
 from pathlib import Path
+import csv
 
-from fastapi import HTTPException
+import pandas as pd
 
-logger = logging.getLogger(__name__)
+from ..model.titanic_model import TitanicModel
+from .extract_service import read_train, read_csv
 
-# 피처별 (이름, 데이터 타입, 스케일, 고를 수 있는 처리 방법)입니다.
-# Survived는 예측할 정답이라 처리 방법이 없고, 전처리 대상으로 고를 수 없습니다.
-TARGET_NAME = "Survived"
-FEATURES = [
-    ("PassengerId", "int", "nominal", ["keep"]),
-    (TARGET_NAME, "int", "nominal", []),
-    ("Pclass", "int", "ordinal", ["keep", "one_hot_encoding"]),
-    ("Name", "str", "nominal", ["keep"]),
-    ("Sex", "str", "nominal", ["keep", "label_encoding", "one_hot_encoding"]),
-    ("Age", "float", "ratio", ["keep", "fill_mean", "fill_median", "drop_missing"]),
-    ("SibSp", "int", "ratio", ["keep"]),
-    ("Parch", "int", "ratio", ["keep"]),
-    ("Ticket", "str", "nominal", ["keep", "label_encoding"]),
-    ("Fare", "float", "ratio", ["keep", "clip_outlier", "log_transform"]),
-    ("Cabin", "str", "nominal", ["keep"]),
-    ("Embarked", "str", "nominal", ["keep", "fill_mode", "drop_missing", "label_encoding", "one_hot_encoding"]),
-]
+from ..strategy.learning_strategy import LearningStrategy
+from ..strategy.decision_tree_strategy import DecisionTreeStrategy
+from ..strategy.random_forest_strategy import RandomForestStrategy
+from ..strategy.logistic_regression_strategy import LogisticRegressionStrategy
+from ..strategy.naive_bayes_strategy import NaiveBayesStrategy
+from ..strategy.svm_strategy import SVMStrategy
+from ..strategy.xgboost_strategy import XGBoostStrategy
 
-# 추천 선택에서 빼는 피처입니다. 값이 승객마다 거의 다르거나 대부분 비어 있어 그대로는 학습에 쓰기 어렵습니다.
-NOT_RECOMMENDED_NAMES = ["PassengerId", "Name", "Ticket", "Cabin"]
 
-# 원본 피처로 새로 만드는 파생 피처입니다. 항목 구성은 FEATURES와 같습니다.
-DERIVED_FEATURES = [
-    ("Title", "str", "nominal", ["label_encoding", "one_hot_encoding"]),
-    ("AgeBand", "str", "ordinal", ["label_encoding", "one_hot_encoding"]),
-    ("FareBand", "str", "ordinal", ["width_binning", "quantile_binning"]),
-    ("FamilySize", "int", "ratio", ["sum_family"]),
-    ("IsAlone", "int", "nominal", ["flag_alone"]),
-    ("Deck", "str", "nominal", ["extract_deck"]),
-    ("TicketGroupSize", "int", "ratio", ["count_ticket"]),
-    ("FarePerPerson", "float", "ratio", ["split_fare"]),
-]
+class TitanicService:
+    """Context: organizes the workflow and delegates algorithms to strategies."""
 
-PREVIEW_ROW_COUNT = 5
-
-class TitanicService():
+    FEATURE_COLUMNS = [
+        "Pclass", "Gender", "Title", "AgeGroup", "FareBand", "Embarked",
+    ]
 
     def __init__(self):
-        pass
+        self.train: pd.DataFrame | None = None
+        self.label: pd.Series | None = None
+        self.test: pd.DataFrame | None = None
+        self.test_ids: list[int] = []
 
-    @staticmethod
-    def extract_train_data() -> dict[str, int | float]:
-        data_path = Path(__file__).resolve().parents[1] / "data"
-        with (data_path / "train.csv").open(encoding="utf-8", newline="") as train_file:
-            train_data = list(csv.DictReader(train_file))
-        with (data_path / "test.csv").open(encoding="utf-8", newline="") as test_file:
-            test_data = list(csv.DictReader(test_file))
+        self.strategy: LearningStrategy | None = None
+        self.estimator = None
+        self.predictions: list[int] | None = None
 
-        survivor_count = sum(row["Survived"] == "1" for row in train_data)
-        survival_rate = round(survivor_count / len(train_data) * 100, 1)
-
-        logger.info("타이타닉 학습 데이터 행 수: %d", len(train_data))
-        logger.info("타이타닉 테스트 데이터 행 수: %d", len(test_data))
-        logger.info("타이타닉 학습 데이터 생존자 수: %d", survivor_count)
-        logger.info("타이타닉 학습 데이터 생존율: %.1f%%", survival_rate)
-        return {
-            "count": len(train_data),
-            "test_count": len(test_data),
-            "survivor_count": survivor_count,
-            "survival_rate": survival_rate,
-        }
-
-    # 학습 데이터에서 피처별 결측치(빈 값)와 이상치 후보를 셉니다.
-    # 이상치는 연속형 수치(실수) 피처에서만 봅니다.
-    @staticmethod
-    def extract_features() -> dict[str, list[dict]]:
-        data_path = Path(__file__).resolve().parents[1] / "data"
-        with (data_path / "train.csv").open(encoding="utf-8", newline="") as train_file:
-            train_data = list(csv.DictReader(train_file))
-
-        features = []
-        for name, data_type, scale, methods in FEATURES:
-            values = [row[name] for row in train_data if row[name] != ""]
-            missing_count = len(train_data) - len(values)
-            features.append({
-                "name": name,
-                "data_type": data_type,
-                "scale": scale,
-                "is_target": name == TARGET_NAME,
-                "is_recommended": name not in [TARGET_NAME, *NOT_RECOMMENDED_NAMES],
-                "missing_count": missing_count,
-                "missing_rate": round(missing_count / len(train_data) * 100, 2),
-                "outlier": (
-                    TitanicService.find_outlier([float(value) for value in values])
-                    if data_type == "float"
-                    else None
-                ),
-                "methods": methods,
-            })
-        derived_features = [
-            {"name": name, "data_type": data_type, "scale": scale, "methods": methods}
-            for name, data_type, scale, methods in DERIVED_FEATURES
+        self.strategies = [
+            DecisionTreeStrategy(),
+            RandomForestStrategy(),
+            LogisticRegressionStrategy(),
+            NaiveBayesStrategy(),
+            SVMStrategy(),
+            XGBoostStrategy(),
         ]
-        return {"features": features, "derived_features": derived_features}
 
-    # 사분위 범위(IQR)의 1.5배를 벗어난 값을 이상치 후보로 봅니다.
     @staticmethod
-    def find_outlier(values: list[float]) -> dict[str, int | float]:
-        low, high = TitanicService.get_outlier_bounds(values)
+    def encode_row(row: dict[str, str]) -> dict[str, int]:
+        return TitanicModel.from_row(row).to_features()
+
+    def preprocess(self) -> None:
+        """Load CSV files and encode each passenger."""
+        train_rows = read_train()
+        test_rows = read_csv("test.csv")
+
+        train = pd.DataFrame(
+            [self.encode_row(row) for row in train_rows],
+            columns=self.FEATURE_COLUMNS,
+        )
+        test = pd.DataFrame(
+            [self.encode_row(row) for row in test_rows],
+            columns=self.FEATURE_COLUMNS,
+        )
+        label = pd.Series(
+            [int(row["Survived"]) for row in train_rows],
+            name="Survived",
+        )
+        test_ids = [int(row["PassengerId"]) for row in test_rows]
+
+        self.train, self.test, self.label, self.test_ids = (
+            train, test, label, test_ids
+        )
+        self.estimator = None
+        self.predictions = None
+
+    def modeling(self, strategy: LearningStrategy) -> None:
+        """Select or replace the learning strategy."""
+        self.strategy = strategy
+        self.estimator = None
+        self.predictions = None
+
+    def learning(
+        self, strategy: LearningStrategy | None = None
+    ) -> dict[str, float]:
+        """Evaluate one strategy, or all six if none has been selected."""
+        self._require_preprocessed()
+
+        selected = strategy if strategy is not None else self.strategy
+        strategies = [selected] if selected is not None else self.strategies
+
         return {
-            "count": sum(value < low or value > high for value in values),
-            "lower_bound": round(low, 4),
-            "upper_bound": round(high, 4),
+            strategy.name: float(strategy.execute(self.train, self.label))
+            for strategy in strategies
         }
 
-    @staticmethod
-    def get_outlier_bounds(values: list[float]) -> tuple[float, float]:
-        q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
-        margin = (q3 - q1) * 1.5
-        return q1 - margin, q3 + margin
+    def postprocessing(
+        self, strategy: LearningStrategy | None = None
+    ) -> list[int]:
+        """Fit the selected strategy on the full train set and predict."""
+        self._require_preprocessed()
 
-    # 고른 피처와 처리 방법을 학습 데이터에 적용하고, 결과의 앞부분만 돌려줍니다.
-    @staticmethod
-    def preprocess(methods: dict[str, str]) -> dict[str, int | list]:
-        allowed_methods = {name: allowed for name, _, _, allowed in FEATURES + DERIVED_FEATURES}
-        for name, method in methods.items():
-            if method not in allowed_methods[name]:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"{name}에 쓸 수 없는 처리 방법입니다: {method}",
+        selected = strategy if strategy is not None else self.strategy
+        if selected is None:
+            raise RuntimeError("modeling()으로 학습 전략을 먼저 선택하세요.")
+
+        estimator = selected.create_pipeline()
+        estimator.fit(self.train, self.label)
+        predictions = [int(value) for value in estimator.predict(self.test)]
+
+        self.strategy = selected
+        self.estimator = estimator
+        self.predictions = predictions
+
+        return predictions
+
+    def submit(
+        self, output_path: str | Path | None = None
+    ) -> list[dict[str, int]]:
+        """Return Kaggle submission data; optionally save it to a local CSV."""
+        if self.predictions is None:
+            raise RuntimeError("postprocessing()을 먼저 실행하세요.")
+
+        rows = [
+            {"PassengerId": passenger_id, "Survived": survived}
+            for passenger_id, survived in zip(self.test_ids, self.predictions)
+        ]
+
+        if output_path is not None:
+            with Path(output_path).open(
+                "w", encoding="utf-8", newline=""
+            ) as file:
+                writer = csv.DictWriter(
+                    file, fieldnames=["PassengerId", "Survived"]
                 )
+                writer.writeheader()
+                writer.writerows(rows)
 
-        data_path = Path(__file__).resolve().parents[1] / "data"
-        with (data_path / "train.csv").open(encoding="utf-8", newline="") as train_file:
-            train_data = list(csv.DictReader(train_file))
+        return rows
 
-        # 같은 티켓을 쓴 인원은 행을 삭제하기 전의 전체 데이터에서 셉니다.
-        ticket_counts = Counter(row["Ticket"] for row in train_data)
-        drop_names = [name for name, method in methods.items() if method == "drop_missing"]
-        rows = [row for row in train_data if all(row[name] != "" for name in drop_names)]
-
-        derived_names = [item[0] for item in DERIVED_FEATURES]
-        columns: dict[str, list] = {}
-        for name, method in methods.items():
-            if name not in derived_names:
-                columns.update(TitanicService.transform_feature(rows, name, method))
-            elif method == "quantile_binning":
-                columns[name] = TitanicService.band_fare_by_quantile(rows)
-            else:
-                values = [
-                    TitanicService.derive_feature(row, name, ticket_counts) for row in rows
-                ]
-                if method == "one_hot_encoding":
-                    derived_rows = [{name: str(value)} for value in values]
-                    columns.update(TitanicService.transform_feature(derived_rows, name, method))
-                else:
-                    columns[name] = values
-        if not columns:
-            raise HTTPException(
-                status_code=400,
-                detail="전처리 결과에 남는 피처가 없습니다. 피처를 하나 이상 선택해 주세요.",
-            )
-
-        return {
-            "row_count": len(rows),
-            "columns": list(columns),
-            "preview_rows": [
-                list(values) for values in list(zip(*columns.values()))[:PREVIEW_ROW_COUNT]
-            ],
-        }
-
-    # 피처 하나를 처리해 {컬럼 이름: 값 목록}으로 돌려줍니다. 원-핫 인코딩은 컬럼이 여러 개가 됩니다.
-    @staticmethod
-    def transform_feature(rows: list[dict], name: str, method: str) -> dict[str, list]:
-        texts = [row[name] for row in rows]
-        if method == "one_hot_encoding":
-            return {
-                f"{name}_{category}": [int(text == category) for text in texts]
-                for category in sorted(set(texts) - {""})
-            }
-        if method == "label_encoding":
-            if name == "Sex":
-                return {name: [TitanicService.to_passenger(row).encode_gender() for row in rows]}
-            if name == "Embarked":
-                return {name: [TitanicService.to_passenger(row).encode_embarked() for row in rows]}
-            codes = {text: code for code, text in enumerate(sorted(set(texts)), start=1)}
-            return {name: [codes[text] for text in texts]}
-        if method == "fill_mode":
-            mode = statistics.mode(text for text in texts if text != "")
-            return {name: [text or mode for text in texts]}
-
-        data_type = next(item[1] for item in FEATURES if item[0] == name)
-        if data_type == "str":
-            return {name: [text or None for text in texts]}
-        to_number = int if data_type == "int" else float
-        numbers = [to_number(text) if text != "" else None for text in texts]
-        known = [number for number in numbers if number is not None]
-        if method in ("fill_mean", "fill_median"):
-            average = statistics.mean if method == "fill_mean" else statistics.median
-            fill_value = round(average(known), 4)
-            return {name: [fill_value if number is None else number for number in numbers]}
-        if method == "clip_outlier":
-            low, high = TitanicService.get_outlier_bounds(known)
-            return {name: [round(min(max(number, low), high), 4) for number in numbers]}
-        if method == "log_transform":
-            return {name: [round(math.log1p(number), 4) for number in numbers]}
-        return {name: numbers}
-
-    # 요금 사분위로 나눕니다. 가장 비싼 25%가 1, 가장 싼 25%가 4입니다.
-    @staticmethod
-    def band_fare_by_quantile(rows: list[dict]) -> list[int]:
-        fares = [float(row["Fare"]) for row in rows]
-        quartiles = statistics.quantiles(fares, n=4, method="inclusive")
-        return [4 - sum(fare > quartile for quartile in quartiles) for fare in fares]
-
-    @staticmethod
-    def derive_feature(row: dict, name: str, ticket_counts: Counter) -> int | float | str:
-        passenger = TitanicService.to_passenger(row)
-        family_size = int(row["SibSp"]) + int(row["Parch"]) + 1
-        if name == "Title":
-            return passenger.encode_title()
-        if name == "AgeBand":
-            return passenger.encode_age()
-        if name == "FareBand":
-            return passenger.encode_fare()
-        if name == "FamilySize":
-            return family_size
-        if name == "IsAlone":
-            return int(family_size == 1)
-        if name == "TicketGroupSize":
-            return ticket_counts[row["Ticket"]]
-        if name == "FarePerPerson":
-            return round(float(row["Fare"]) / ticket_counts[row["Ticket"]], 4)
-        if name == "Deck":
-            return row["Cabin"][0] if row["Cabin"] else "U"
-        raise ValueError(f"알 수 없는 파생 피처입니다: {name}")
-
-    # train.csv의 컬럼 순서는 Passenger 생성자의 인자 순서와 같습니다.
-    @staticmethod
-    def to_passenger(row: dict):
-        # 이 파일을 직접 실행할 때도 동작하도록 여기서 불러옵니다.
-        from titanic.model.passenger import Passenger
-
-        return Passenger(*row.values())
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    print(TitanicService.extract_train_data())
+    def _require_preprocessed(self) -> None:
+        if self.train is None or self.test is None or self.label is None:
+            raise RuntimeError("preprocess()를 먼저 실행하세요.")

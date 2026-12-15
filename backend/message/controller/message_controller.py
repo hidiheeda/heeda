@@ -1,34 +1,15 @@
-from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Query
-from pydantic import BaseModel, StringConstraints
 
-from message.service.message_service import MessageService
+from ..model.message_model import (
+    MessageListResponse,
+    MessageRequest,
+    MessageSendResponse,
+)
+from ..service.message_service import MessageService
 
 router = APIRouter()
-
-
-class MessageRequest(BaseModel):
-    content: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
-    ]
-
-
-class MessageSendResponse(BaseModel):
-    ok: bool
-
-
-class MessageItem(BaseModel):
-    id: int
-    nickname: str
-    content: str
-    created_at: datetime
-    is_mine: bool
-
-
-class MessageListResponse(BaseModel):
-    messages: list[MessageItem]
 
 
 @router.get("/messages", response_model=MessageListResponse)

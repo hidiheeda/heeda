@@ -99,7 +99,7 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
             className={TOOL_CLASS}
           >
             <Star
-              className={cn("size-5 stroke-[1.75]", bookmarked && "fill-amber-400 text-amber-500")}
+              className={cn("size-5 stroke-[1.75]", bookmarked && "fill-primary text-primary")}
             />
           </button>
         </nav>

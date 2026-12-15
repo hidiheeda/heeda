@@ -3,6 +3,7 @@ import { Ship } from "lucide-react";
 import { Chat } from "@/components/chat";
 import { FriendChat } from "@/components/friend-chat";
 import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function HomePage() {
   return (
@@ -22,10 +23,32 @@ export default function HomePage() {
         </svg>
       </section>
 
-      <Link href="/titanic" className={buttonVariants({ variant: "outline", className: "self-start" })}>
-        <Ship aria-hidden="true" />
-        타이타닉 가기
-      </Link>
+      <Card className="max-w-sm">
+        <CardHeader>
+          <CardDescription>머신러닝·실습 프로젝트</CardDescription>
+          <CardTitle className="flex items-center gap-2">
+            <Ship className="size-5 stroke-[1.75]" aria-hidden="true" />
+            타이타닉 생존자 예측
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <p className="text-foreground/80">
+            승객 데이터를 진단·전처리하고, 모델 정확도를 비교하며 생존을 예측해 봅니다.
+          </p>
+          <ul className="flex flex-wrap gap-2 text-xs">
+            {["승객 데이터", "피처 작업", "모델 비교", "생존 예측"].map((tag) => (
+              <li key={tag} className="rounded-full bg-muted px-2 py-0.5">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+        <CardFooter>
+          <Link href="/titanic" className={buttonVariants({ variant: "outline" })}>
+            프로젝트 상세보기
+          </Link>
+        </CardFooter>
+      </Card>
 
       <div className="grid flex-1 min-h-[380px] gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section
