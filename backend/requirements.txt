@@ -5,6 +5,3 @@ python-dotenv
 openpyxl
 xlrd
 pandas
-seaborn
-scikit-learn
-xgboost
