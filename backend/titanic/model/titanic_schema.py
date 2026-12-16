@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 # 타이타닉 API 요청·응답 모델입니다. 컨트롤러에서 사용합니다.
@@ -76,6 +76,17 @@ class TitanicDerivedFeature(BaseModel):
 class TitanicFeaturesResponse(BaseModel):
     features: list[TitanicFeature]
     derived_features: list[TitanicDerivedFeature]
+
+
+# 프론트 titanic-predictor.tsx의 타입과 같아야 합니다.
+class TitanicPredictRequest(BaseModel):
+    sex: Literal["male", "female"]
+    age: int = Field(ge=0, le=100)
+    pclass: Literal[1, 2, 3]
+
+
+class TitanicPredictResponse(BaseModel):
+    survived: bool
 
 
 class TitanicPreprocessRequest(BaseModel):

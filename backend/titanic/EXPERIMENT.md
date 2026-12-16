@@ -35,6 +35,15 @@
   - `submission_1.csv` (KNN): 0.74641. 418명 중 312명 정답. 독립 재평가 불가(SVM 점수를 본 뒤 만든 파일)
   - `submission_2.csv` (XGBoost): 0.74880. 418명 중 313명 정답. 독립 재평가 불가
 
+## 화면의 생존 예측 모델 (2026-12-16)
+
+화면에서는 성별, 나이, 객실 등급만 받으므로 위의 SVM과 별도로 로지스틱 회귀를 쓴다. 로컬에서 학습한 계수를 `data/predict_model.json`에 저장하고 서버는 읽기만 한다.
+
+- **입력:** gender, pclass, age_group(모두 원핫). 분할은 5겹, 시드 0~9
+- **정확도:** 79.66% ± 0.37, F1 0.722
+- **비교:** 여성만 생존 78.68%, SVM 78.88% ± 0.58, 그룹별 생존율 집계 77.76% ± 0.65, 모두 사망 61.62%
+- **주의:** 후보 3개를 같은 검증 점수로 비교해 골랐으므로 점수가 낙관적일 수 있다. 테스트 데이터로는 평가하지 않았다.
+
 ## 실행
 
 conda `venv`를 켜고 `backend` 폴더에서 실행한다. 패키지는 `requirements-ml.txt`에 있다.
@@ -42,6 +51,7 @@ conda `venv`를 켜고 `backend` 폴더에서 실행한다. 패키지는 `requir
 ```
 python -m titanic.test_titanic       # 알고리즘별 점수
 python -m titanic.evaluate_titanic   # 중복 검사, 변동 폭, F1, 중첩 교차 검증. 화면에 쓰는 data/model_scores.json도 갱신
+python -m titanic.train_predict      # 화면의 생존 예측 모델 채점, data/predict_model.json 갱신
 python -m titanic.submit_titanic     # submission.csv, submission_1.csv, submission_2.csv 생성
 ```
 

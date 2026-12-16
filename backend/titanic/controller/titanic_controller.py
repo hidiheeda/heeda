@@ -4,11 +4,14 @@ from ..model import titanic_model
 from ..model.titanic_schema import (
     TitanicFeaturesResponse,
     TitanicModelsResponse,
+    TitanicPredictRequest,
+    TitanicPredictResponse,
     TitanicPreprocessRequest,
     TitanicPreprocessResponse,
     TitanicSummary,
 )
 from ..service.extract_service import ExtractService
+from ..service.predict_service import PredictService
 
 router = APIRouter()
 
@@ -31,6 +34,11 @@ def get_titanic_models():
 @router.post("/titanic/preprocess", response_model=TitanicPreprocessResponse)
 def preprocess_titanic(data: TitanicPreprocessRequest):
     return ExtractService.preprocess(data.methods)
+
+
+@router.post("/titanic/predict", response_model=TitanicPredictResponse)
+def predict_titanic(data: TitanicPredictRequest):
+    return PredictService.predict(data.sex, data.age, data.pclass)
 
 
 if __name__ == "__main__":
@@ -59,3 +67,8 @@ def get_test_passengers():
 @router.get("/titanic/survivors")
 def get_survivors():
     return None
+
+
+@router.post("/predict")
+def predict(): 
+    pass
