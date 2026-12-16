@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { api } from "@/lib/api";
+import { useTitanicStore } from "@/lib/stores";
 
 // 아래 이름표의 키는 백엔드 titanic_controller.py의 Literal 값과 같아야 합니다.
 const FEATURE_LABEL = {
@@ -115,7 +116,8 @@ type TitanicPreprocessResponse = {
 };
 
 // 피처별 특성은 백엔드(/api/titanic/features)에서 받고, 사용 여부와 처리 방법은 사용자가 고릅니다.
-export function TitanicFeatureTable() {
+// resultNumber는 결과 제목 앞에 붙는 목차 번호입니다.
+export function TitanicFeatureTable({ resultNumber }: { resultNumber?: string }) {
   const [data, setData] = useState<TitanicFeaturesResponse | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState<AnyFeatureName[]>([]);
@@ -124,6 +126,12 @@ export function TitanicFeatureTable() {
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [result, setResult] = useState<TitanicPreprocessResponse | null>(null);
+  const setHasPreprocessResult = useTitanicStore((state) => state.setHasPreprocessResult);
+
+  useEffect(() => {
+    setHasPreprocessResult(result !== null);
+    return () => setHasPreprocessResult(false);
+  }, [result, setHasPreprocessResult]);
 
   useEffect(() => {
     async function loadFeatures() {
@@ -389,8 +397,13 @@ export function TitanicFeatureTable() {
       </div>
 
       {result && (
-        <section aria-labelledby="titanic-preprocess-result" className="mt-6">
-          <h2 id="titanic-preprocess-result" className="font-semibold">
+        <section
+          id="titanic-preprocess-result"
+          aria-labelledby="titanic-preprocess-result-title"
+          className="mt-6 scroll-mt-28"
+        >
+          <h2 id="titanic-preprocess-result-title" className="font-semibold">
+            {resultNumber && <span className="mr-2 text-foreground/60">{resultNumber}</span>}
             전처리 결과
           </h2>
           <p role="status" className="mt-1 text-sm text-foreground/80">

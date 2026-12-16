@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from ..model import titanic_model
 from ..model.titanic_schema import (
     TitanicFeaturesResponse,
+    TitanicModelsResponse,
     TitanicPreprocessRequest,
     TitanicPreprocessResponse,
     TitanicSummary,
@@ -20,6 +21,11 @@ async def get_titanic():
 @router.get("/titanic/features", response_model=TitanicFeaturesResponse)
 def get_titanic_features():
     return ExtractService.extract_features()
+
+
+@router.get("/titanic/models", response_model=TitanicModelsResponse)
+def get_titanic_models():
+    return ExtractService.extract_model_scores()
 
 
 @router.post("/titanic/preprocess", response_model=TitanicPreprocessResponse)

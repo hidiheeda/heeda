@@ -53,7 +53,7 @@ export default function HomePage() {
       <div className="grid flex-1 min-h-[380px] gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section
           aria-label="메인 영역"
-          className="flex min-h-0 flex-col border border-foreground/70 bg-card p-4"
+          className="flex min-h-0 flex-col p-4"
         >
           <Chat />
         </section>

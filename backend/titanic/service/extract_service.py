@@ -1,4 +1,5 @@
 import csv
+import json
 import logging
 import math
 import statistics
@@ -47,6 +48,9 @@ PREVIEW_ROW_COUNT = 5
 # CSV 파일이 있는 폴더: backend/titanic/data
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
+# 모델 비교 결과입니다. backend 폴더에서 python -m titanic.evaluate_titanic을 실행하면 갱신됩니다.
+MODEL_SCORES_FILE = "model_scores.json"
+
 
 # data 폴더의 CSV를 읽어 행 목록으로 돌려줍니다. titanic_service.py도 이 함수를 씁니다.
 def read_csv(file_name: str) -> list[dict[str, str]]:
@@ -80,6 +84,28 @@ class ExtractService():
             "test_count": len(test_data),
             "survivor_count": survivor_count,
             "survival_rate": survival_rate,
+        }
+
+    # 저장된 모델 비교 결과를 읽어 비율을 %로 바꿉니다. 서버에서는 학습하지 않습니다.
+    @staticmethod
+    def extract_model_scores() -> dict:
+        try:
+            scores = json.loads((DATA_DIR / MODEL_SCORES_FILE).read_text(encoding="utf-8"))
+        except FileNotFoundError as error:
+            raise HTTPException(status_code=503, detail="모델 비교 결과가 없습니다.") from error
+        return {
+            "baseline_accuracy": round(scores["baseline_accuracy"] * 100, 2),
+            "models": [
+                {
+                    "name": model["name"],
+                    "accuracy": round(model["accuracy"] * 100, 2),
+                    "accuracy_std": round(model["std"] * 100, 2),
+                    "f1_score": round(model["f1"], 3),
+                    "train_accuracy": round(model["train_accuracy"] * 100, 1),
+                    "is_selected": model["name"] == scores["selected_name"],
+                }
+                for model in scores["models"]
+            ],
         }
 
     # 학습 데이터에서 피처별 결측치(빈 값)와 이상치 후보를 셉니다.

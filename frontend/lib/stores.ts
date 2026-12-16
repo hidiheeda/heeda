@@ -16,6 +16,17 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: () => set({ loggedIn: false, userEmail: null }),
 }));
 
+type TitanicState = {
+  hasPreprocessResult: boolean;
+  setHasPreprocessResult: (hasPreprocessResult: boolean) => void;
+};
+
+// 전처리 결과가 화면에 있는지 목차에 알려 줍니다.
+export const useTitanicStore = create<TitanicState>()((set) => ({
+  hasPreprocessResult: false,
+  setHasPreprocessResult: (hasPreprocessResult) => set({ hasPreprocessResult }),
+}));
+
 type BookmarkState = {
   bookmarked: boolean;
   toggle: () => void;

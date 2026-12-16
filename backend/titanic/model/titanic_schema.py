@@ -14,6 +14,21 @@ class TitanicSummary(BaseModel):
     survival_rate: float
 
 
+# 정확도와 표준편차는 %, F1은 0~1 값입니다. 프론트 titanic-models.tsx의 타입과 같아야 합니다.
+class TitanicModelScore(BaseModel):
+    name: str
+    accuracy: float
+    accuracy_std: float
+    f1_score: float
+    train_accuracy: float
+    is_selected: bool
+
+
+class TitanicModelsResponse(BaseModel):
+    baseline_accuracy: float
+    models: list[TitanicModelScore]
+
+
 # Literal 값은 extract_service.py의 FEATURES·DERIVED_FEATURES, 프론트 titanic-feature-table.tsx의 이름표 키와 같아야 합니다.
 FeatureName = Literal[
     "PassengerId", "Survived", "Pclass", "Name", "Sex", "Age", "SibSp",
