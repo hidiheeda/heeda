@@ -3,7 +3,15 @@
 import { useState, type DragEvent } from "react";
 import { FileSpreadsheet, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api, type FeatureUploadResponse } from "@/lib/api";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { api, type FeaturePreviewResponse, type FeatureUploadResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 // 백엔드(feature_service.py)의 MAX_FILE_BYTES와 같은 값입니다.
@@ -15,16 +23,21 @@ function formatSize(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// CSV나 엑셀 파일을 끌어다 놓거나 고르면 바로 백엔드(/api/feature/upload)로 보내 저장합니다.
+// CSV나 엑셀 파일을 고르면 백엔드(/api/feature/preview)가 저장하지 않고 앞부분만 보여 줍니다.
+// 내용을 확인하고 업로드 버튼을 눌러야 백엔드(/api/feature/upload)에 저장됩니다.
 // 엑셀이면 백엔드가 첫 번째 시트를 CSV로도 만들어 함께 저장합니다.
 export function FileUpload() {
+  const [selected, setSelected] = useState<{ file: File; preview: FeaturePreviewResponse } | null>(null);
   const [uploaded, setUploaded] = useState<FeatureUploadResponse | null>(null);
+  const [previewing, setPreviewing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const busy = previewing || uploading;
 
-  async function uploadFile(files: FileList | null) {
-    if (uploading || !files || files.length === 0) return;
+  async function selectFile(files: FileList | null) {
+    if (busy || !files || files.length === 0) return;
+    setSelected(null);
     setUploaded(null);
     if (files.length > 1) {
       setError("파일은 한 개만 올릴 수 있습니다.");
@@ -44,10 +57,26 @@ export function FileUpload() {
       return;
     }
     setError(null);
+    setPreviewing(true);
+    try {
+      const query = new URLSearchParams({ file_name: file.name });
+      const preview = await api<FeaturePreviewResponse>(`/feature/preview?${query}`, file);
+      setSelected({ file, preview });
+    } catch (previewError) {
+      setError(previewError instanceof Error ? previewError.message : "파일을 읽지 못했습니다.");
+    } finally {
+      setPreviewing(false);
+    }
+  }
+
+  // 실패하면 다시 누를 수 있도록 고른 파일과 미리보기를 남겨 둡니다.
+  async function uploadFile(file: File) {
+    setError(null);
     setUploading(true);
     try {
       const query = new URLSearchParams({ file_name: file.name });
       setUploaded(await api<FeatureUploadResponse>(`/feature/upload?${query}`, file));
+      setSelected(null);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "업로드에 실패했습니다.");
     } finally {
@@ -58,7 +87,7 @@ export function FileUpload() {
   function handleDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault();
     setDragging(false);
-    void uploadFile(event.dataTransfer.files);
+    void selectFile(event.dataTransfer.files);
   }
 
   return (
@@ -76,15 +105,15 @@ export function FileUpload() {
         )}
       >
         <Upload className="pointer-events-none size-8 stroke-[1.5] text-foreground/80" aria-hidden="true" />
-        <span className="font-medium break-keep">{uploading ? "저장하는 중입니다..." : "파일을 끌어다 놓거나 눌러서 선택하세요"}</span>
+        <span className="font-medium break-keep">{previewing ? "파일을 읽는 중입니다..." : "파일을 끌어다 놓거나 눌러서 선택하세요"}</span>
         <span className="text-sm text-muted-foreground">CSV 또는 엑셀(.xlsx, .xls) 파일 1개 · 최대 10MB</span>
         <input
           type="file"
           accept=".csv,.xlsx,.xls"
           aria-label="CSV 또는 엑셀 파일 선택"
-          disabled={uploading}
+          disabled={busy}
           onChange={(event) => {
-            void uploadFile(event.target.files);
+            void selectFile(event.target.files);
             // 같은 파일을 다시 골라도 선택되도록 비웁니다.
             event.target.value = "";
           }}
@@ -96,6 +125,78 @@ export function FileUpload() {
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
+      )}
+
+      {selected && (
+        <>
+          <div className="flex items-center gap-3 rounded-xl border border-border p-3">
+            <FileSpreadsheet className="size-6 shrink-0 stroke-[1.5] text-foreground/80" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{selected.file.name}</p>
+              <p className="text-xs text-muted-foreground">{formatSize(selected.file.size)}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="파일 선택 취소"
+              title="파일 선택 취소"
+              disabled={uploading}
+              onClick={() => {
+                setSelected(null);
+                setError(null);
+              }}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+          <Button
+            size="lg"
+            className="self-end"
+            disabled={uploading}
+            onClick={() => void uploadFile(selected.file)}
+          >
+            {uploading ? "업로드 중..." : "업로드"}
+          </Button>
+          <section aria-labelledby="preview-title" className="min-w-0 rounded-xl border border-border p-4">
+            <h2 id="preview-title" className="font-semibold">
+              파일 미리보기
+            </h2>
+            <p className="mt-2 text-sm break-all">
+              <span className="font-medium">{selected.file.name}</span>
+              <span className="text-muted-foreground">
+                {" "}
+                · {selected.preview.row_count}행 · {selected.preview.column_count}열
+              </span>
+            </p>
+            <div className="mt-3 overflow-hidden rounded-xl border border-border [&>[data-slot=table-container]]:max-h-[28rem]">
+              <Table>
+                <TableHeader className="sticky top-0 bg-muted">
+                  <TableRow>
+                    {selected.preview.columns.map((column, columnIndex) => (
+                      <TableHead key={columnIndex} className="px-3">
+                        {column}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {selected.preview.preview_rows.map((row, rowIndex) => (
+                    <TableRow key={rowIndex}>
+                      {row.map((value, columnIndex) => (
+                        <TableCell key={columnIndex} className="px-3">
+                          {value}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              아직 저장하지 않았습니다. 앞 20행, 100열까지만 보여줍니다. 엑셀은 첫 번째 시트를 읽습니다.
+            </p>
+          </section>
+        </>
       )}
 
       {uploaded && (

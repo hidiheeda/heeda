@@ -19,6 +19,10 @@ MAX_FILE_BYTES = 10 * 1024 * 1024
 # .xlsx는 압축 파일이라, 풀었을 때 지나치게 커지는 파일을 막습니다.
 MAX_UNZIPPED_BYTES = 200 * 1024 * 1024
 
+# 미리보기로 보내는 최대 행과 열 개수
+PREVIEW_ROW_COUNT = 20
+PREVIEW_COLUMN_COUNT = 100
+
 # 예전 엑셀(.xls) 파일의 앞부분
 XLS_SIGNATURE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
@@ -39,8 +43,44 @@ class FeatureService:
                 raise HTTPException(status_code=413, detail="파일은 10MB까지 올릴 수 있습니다.")
         return bytes(data)
 
+    # 저장하지 않고 검사만 한 뒤 앞부분을 돌려줍니다. 검사 기준은 save_file과 같습니다.
+    @staticmethod
+    def preview_file(file_name: str, data: bytes) -> dict[str, int | list]:
+        _, csv_data = FeatureService._check_file(file_name, data)
+        rows = FeatureService._read_csv(data if csv_data is None else csv_data)
+        column_count = max(len(row) for row in rows)
+        rows = [row + [""] * (column_count - len(row)) for row in rows]
+        return {
+            "row_count": len(rows) - 1,
+            "column_count": column_count,
+            # 이름이 없는 열은 pandas처럼 "Unnamed: 번호"로 표시합니다.
+            "columns": [
+                name.strip() or f"Unnamed: {index}"
+                for index, name in enumerate(rows[0][:PREVIEW_COLUMN_COUNT])
+            ],
+            "preview_rows": [
+                row[:PREVIEW_COLUMN_COUNT] for row in rows[1:PREVIEW_ROW_COUNT + 1]
+            ],
+        }
+
     @staticmethod
     def save_file(file_name: str, data: bytes) -> dict[str, int | str | None]:
+        path, csv_data = FeatureService._check_file(file_name, data)
+
+        try:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            saved_name = FeatureService._write_new(path, data)
+            csv_name = None
+            if csv_data is not None:
+                csv_path = Path(saved_name).with_suffix(".csv")
+                csv_name = FeatureService._write_new(csv_path, csv_data)
+        except OSError:
+            raise HTTPException(status_code=500, detail="파일을 저장하지 못했습니다.")
+        return {"file_name": saved_name, "size": len(data), "csv_file_name": csv_name}
+
+    # 파일 이름과 내용을 검사하고, 엑셀이면 첫 번째 시트로 만든 CSV도 돌려줍니다.
+    @staticmethod
+    def _check_file(file_name: str, data: bytes) -> tuple[Path, bytes | None]:
         file_name = file_name.strip()
         if FORBIDDEN_CHARS.search(file_name) or RESERVED_NAMES.fullmatch(file_name):
             raise HTTPException(status_code=422, detail="파일 이름이 올바르지 않습니다.")
@@ -58,17 +98,29 @@ class FeatureService:
 
         # 읽을 수 없는 엑셀이면 원본도 저장하지 않도록 CSV를 먼저 만듭니다.
         csv_data = None if suffix == ".csv" else FeatureService._excel_to_csv(suffix, data)
+        return path, csv_data
 
+    # 공공데이터 CSV에 많은 CP949도 읽습니다. 빈 줄은 뺍니다.
+    @staticmethod
+    def _read_csv(data: bytes) -> list[list[str]]:
+        for encoding in ("utf-8-sig", "cp949"):
+            try:
+                text = data.decode(encoding)
+                break
+            except UnicodeDecodeError:
+                continue
+        else:
+            raise HTTPException(
+                status_code=422,
+                detail="글자를 읽을 수 없습니다. UTF-8이나 CP949로 저장한 CSV를 골라 주세요.",
+            )
         try:
-            DATA_DIR.mkdir(parents=True, exist_ok=True)
-            saved_name = FeatureService._write_new(path, data)
-            csv_name = None
-            if csv_data is not None:
-                csv_path = Path(saved_name).with_suffix(".csv")
-                csv_name = FeatureService._write_new(csv_path, csv_data)
-        except OSError:
-            raise HTTPException(status_code=500, detail="파일을 저장하지 못했습니다.")
-        return {"file_name": saved_name, "size": len(data), "csv_file_name": csv_name}
+            rows = [row for row in csv.reader(StringIO(text, newline="")) if row]
+        except csv.Error:
+            raise HTTPException(status_code=422, detail="CSV 파일을 읽을 수 없습니다.")
+        if not rows:
+            raise HTTPException(status_code=422, detail="빈 파일입니다.")
+        return rows
 
     # 확장자만 바꾼 파일을 거릅니다. 암호가 걸린 .xlsx는 zip이 아니라서 여기서 걸립니다.
     @staticmethod

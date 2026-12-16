@@ -69,6 +69,12 @@ export type MessageListResponse = { messages: MessageItem[] }
 export type MailRequest = { email: string; subject: string; message: string }
 export type MailResponse = { ok: boolean }
 
+export type FeaturePreviewResponse = {
+    row_count: number
+    column_count: number
+    columns: string[]
+    preview_rows: string[][]
+}
 export type FeatureUploadResponse = { file_name: string; size: number; csv_file_name: string | null }
 
 export type HealthResponse = { status: string }

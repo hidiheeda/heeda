@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from ..model.feature_model import FeatureUploadResponse
+from ..model.feature_model import FeaturePreviewResponse, FeatureUploadResponse
 from ..service.feature_service import FeatureService
 
 router = APIRouter(prefix="/feature")
@@ -16,6 +16,14 @@ async def read_file(request: Request) -> bytes:
 @router.get("")
 def feature():
     return {"message": "Feature engineering is working"}
+
+
+@router.post("/preview", response_model=FeaturePreviewResponse)
+def preview_feature_file(
+    file_name: Annotated[str, Query(min_length=1, max_length=150)],
+    data: Annotated[bytes, Depends(read_file)],
+):
+    return FeatureService.preview_file(file_name, data)
 
 
 @router.post("/upload", response_model=FeatureUploadResponse)
