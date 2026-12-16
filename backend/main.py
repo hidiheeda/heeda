@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from auth.service.auth_service import AuthService
+from cctv.controller.cctv_controller import router as cctv_router
 from chat.service.chat_service import ChatService
 from launcher.feature.controller.feature_controller import router as feature_router
 from mail.service.mail_service import MailService
@@ -107,6 +108,7 @@ def chat(data: Question):
     return ChatService.answer(data.question)
 
 
+router.include_router(cctv_router)
 router.include_router(feature_router)
 router.include_router(message_router)
 # router.include_router(saju_router)

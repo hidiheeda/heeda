@@ -1,0 +1,11 @@
+from fastapi import APIRouter
+
+from ..model.{{name}}_model import {{Name}}Request, {{Name}}Response
+from ..service.{{name}}_service import {{Name}}Service
+
+router = APIRouter()
+
+
+@router.post("/{{path}}", response_model={{Name}}Response)
+def create_{{name}}(data: {{Name}}Request):
+    return {{Name}}Service.create_{{name}}(data.content)
