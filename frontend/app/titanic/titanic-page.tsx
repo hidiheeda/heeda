@@ -1,5 +1,6 @@
 import Image from "next/image";
-import titanicHero from "@/assets/titanic-hero.png";
+import titanicHero from "@/assets/titanic-hero.svg";
+import titanicHeroDark from "@/assets/titanic-hero-dark.svg";
 import { TitanicFeatureTable } from "@/components/titanic-feature-table";
 import { TitanicHeader } from "@/components/titanic-header";
 import { TitanicModels } from "@/components/titanic-models";
@@ -26,13 +27,19 @@ export default function TitanicPage() {
       className="flex-1 bg-background text-foreground"
     >
       <div className="flex flex-col gap-4">
-        {/* F.G.O. Stuart, 1912, 퍼블릭 도메인 사진에서 배만 오려 240x105 픽셀로 편집(배경 투명, 포인트 그린으로 색 변경): commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg */}
+        {/* 가라앉는 배 앞에서 튜브를 끼고 버티는 희다입니다. 라이트/다크 모드에 맞는 그림만 보입니다. */}
         <Image
           src={titanicHero}
-          alt="픽셀 아트로 편집한 타이타닉호 사진"
+          alt="가라앉는 타이타닉호 앞에서 튜브를 끼고 날갯짓하는 뱁새 희다"
           unoptimized
           priority
-          className="h-auto w-full [image-rendering:pixelated]"
+          className="h-auto w-full dark:hidden"
+        />
+        <Image
+          src={titanicHeroDark}
+          alt="가라앉는 타이타닉호 앞에서 튜브를 끼고 날갯짓하는 뱁새 희다"
+          unoptimized
+          className="hidden h-auto w-full dark:block"
         />
         <TitanicToc />
         <section

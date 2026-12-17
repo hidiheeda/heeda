@@ -37,10 +37,11 @@ export function SiteHeader() {
 
   return (
     <header className="flex h-14 items-center gap-2 px-4 sm:px-6">
-      <Link href="/" className="mr-auto flex items-center gap-2 text-sm font-medium">
-        <Image src={icon} alt="" className="size-7 dark:invert" />
+      <div className="mr-auto flex items-center gap-2 text-sm font-medium">
+        {/* Vercel 배포에서 이미지 최적화 경로(/_next/image)가 404라서 원본 파일을 바로 불러옵니다. */}
+        <Image src={icon} alt="" unoptimized className="size-7 dark:invert" />
         이펍제작
-      </Link>
+      </div>
       {loggedIn ? (
         <Button variant="outline" onClick={handleLogout}>
           {logoutFailed ? "로그아웃 실패, 다시 시도" : "로그아웃"}
