@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type ComponentProps, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
@@ -22,9 +21,8 @@ import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/lib/stores"
 import { api, type LoginRequest, type LoginResponse } from "@/lib/api"
 
-// 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꾸고 관리자 화면으로 이동합니다.
+// 백엔드(/api/login)가 승인한 경우에만 로그인 상태로 바꿉니다. 관리자 페이지에서 씁니다.
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
-  const router = useRouter()
   const login = useAuthStore((state) => state.login)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -48,8 +46,7 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
         return
       }
 
-      login(data.email)
-      router.push("/admin")
+      login(data.email, data.is_admin)
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "백엔드 인증 서버에 연결할 수 없습니다."
@@ -63,9 +60,9 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
+          <CardTitle>관리자 로그인</CardTitle>
           <CardDescription>
-            Enter your email below to login to your account
+            관리자 이메일과 비밀번호로 로그인해 주세요.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -110,9 +107,6 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
               <Field>
                 <Button type="submit" disabled={loading}>
                   {loading ? "Logging in..." : "Login"}
-                </Button>
-                <Button variant="outline" type="button" disabled={loading}>
-                  Login with Google
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account? <a href="#">Sign up</a>

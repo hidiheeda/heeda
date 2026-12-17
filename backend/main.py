@@ -7,14 +7,17 @@ from fastapi import APIRouter, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from auth.controller.auth_controller import router as auth_router, set_auth_cookie
 from auth.service.auth_service import AuthService
-from cctv.controller.cctv_controller import router as cctv_router
 from chat.service.chat_service import ChatService
 from launcher.feature.controller.feature_controller import router as feature_router
 from mail.service.mail_service import MailService
 from message.controller.message_controller import router as message_router
 # 사주는 최상위 saju/ 폴더로 옮기는 중이라 잠시 막아 둡니다.
 # from saju.controller.saju_controller import router as saju_router
+from seoul.controller.cctv_controller import router as cctv_router
+from seoul.controller.crime_controller import router as crime_router
+from seoul.controller.population_controller import router as population_router
 from titanic.controller.titanic_controller import router as titanic_router
 
 # 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
@@ -41,6 +44,8 @@ app.add_middleware(
     allow_origins=[*allow_origins, *extra_origins],
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
+    # 배포에서는 사이트와 백엔드 주소가 달라서, 로그인 쿠키를 주고받으려면 필요합니다.
+    allow_credentials=True,
 )
 router = APIRouter()
 
@@ -61,6 +66,7 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     ok: bool
     email: str
+    is_admin: bool
 
 
 class LogoutResponse(BaseModel):
@@ -80,16 +86,8 @@ class MailResponse(BaseModel):
 @router.post("/login", response_model=LoginResponse)
 def login(data: LoginRequest, response: Response):
     result = AuthService.login(data.email, data.password)
-    # 자바스크립트가 읽을 수 없는 쿠키에 담습니다. 배포(HTTPS)에서는 secure를 켭니다.
-    response.set_cookie(
-        "access_token",
-        result["access_token"],
-        max_age=result["expires_in"],
-        httponly=True,
-        samesite="lax",
-        secure=bool(vercel_url),
-    )
-    return LoginResponse(ok=result["ok"], email=result["email"])
+    set_auth_cookie(response, "access_token", result["access_token"], result["expires_in"])
+    return LoginResponse(ok=result["ok"], email=result["email"], is_admin=result["is_admin"])
 
 
 @router.post("/logout", response_model=LogoutResponse)
@@ -108,7 +106,10 @@ def chat(data: Question):
     return ChatService.answer(data.question)
 
 
+router.include_router(auth_router)
 router.include_router(cctv_router)
+router.include_router(crime_router)
+router.include_router(population_router)
 router.include_router(feature_router)
 router.include_router(message_router)
 # router.include_router(saju_router)

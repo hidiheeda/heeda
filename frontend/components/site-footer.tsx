@@ -99,7 +99,7 @@ const SOCIAL_LINKS = [
   },
   {
     label: "스레드",
-    href: "https://www.threads.com",
+    href: "https://www.threads.com/@hidiheeda",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-5">
         <circle cx="12" cy="12" r="3.5" />

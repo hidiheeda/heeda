@@ -1,41 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { api, type MeResponse } from "@/lib/api";
 import { useAuthStore } from "@/lib/stores";
-import { api, type LogoutResponse } from "@/lib/api";
+import { useLogout } from "@/lib/use-logout";
 
 // 로그인 상태에 따라 바뀌는 네비바 오른쪽 버튼들입니다.
 export function NavAuth() {
-  const router = useRouter();
   const loggedIn = useAuthStore((state) => state.loggedIn);
-  const logout = useAuthStore((state) => state.logout);
-  const [logoutFailed, setLogoutFailed] = useState(false);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  const login = useAuthStore((state) => state.login);
+  const setChecked = useAuthStore((state) => state.setChecked);
+  const { logoutFailed, handleLogout } = useLogout();
 
-  // 로그인 쿠키는 백엔드만 지울 수 있어서, 백엔드가 성공했을 때만 로그아웃합니다.
-  async function handleLogout() {
-    try {
-      await api<LogoutResponse>("/logout", {});
-      setLogoutFailed(false);
-      logout();
-      router.push("/");
-    } catch {
-      setLogoutFailed(true);
-    }
-  }
+  // 구글에서 돌아오거나 새로고침한 뒤에도 로그인이 유지되도록 백엔드에 확인합니다.
+  useEffect(() => {
+    api<MeResponse>("/auth/me")
+      .then((me) => {
+        if (me.logged_in) login(me.email ?? "", me.is_admin);
+      })
+      .catch(() => {
+        // 확인하지 못하면 로그인하지 않은 상태로 둡니다.
+      })
+      .finally(setChecked);
+  }, [login, setChecked]);
 
   return (
     <>
-      <Link
-        href={loggedIn ? "/admin" : "/login"}
-        aria-label="관리자 홈 또는 로그인"
-        className="rounded-md px-1 py-1.5 sm:px-1.5 hover:bg-muted transition-colors"
-      >
-        <User className="size-5 stroke-[1.75]" />
-      </Link>
+      {/* 일반 사용자로 로그인하면 갈 곳이 없으므로 보이지 않습니다. */}
+      {(isAdmin || !loggedIn) && (
+        <Link
+          href={isAdmin ? "/admin" : "/login"}
+          aria-label={isAdmin ? "관리자 페이지" : "로그인"}
+          title={isAdmin ? "관리자 페이지" : "로그인"}
+          className="rounded-md px-1 py-1.5 sm:px-1.5 hover:bg-muted transition-colors"
+        >
+          <User className="size-5 stroke-[1.75]" />
+        </Link>
+      )}
       {loggedIn && (
         <Button
           variant="outline"

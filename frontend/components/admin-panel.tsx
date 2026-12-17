@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Home, Settings, Star, User } from "lucide-react";
+import { LoginForm } from "@/components/login-form";
 import { Button } from "@/components/ui/button";
 import { useAuthStore, useBookmarkStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
@@ -47,18 +48,27 @@ const MENU_CONTENT: Record<
 
 const TOOL_CLASS = "rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer";
 
-// 로그인한 경우에만 관리자 화면을 보여 줍니다.
+// 관리자에게만 관리자 화면을 보여 주고, 로그인 전이면 관리자 로그인을 보여 줍니다.
 export function AdminPanel() {
   const router = useRouter();
+  const checked = useAuthStore((state) => state.checked);
   const loggedIn = useAuthStore((state) => state.loggedIn);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // 로그인 상태는 새로고침하면 사라지므로, 로그인 전에는 로그인 화면으로 보냅니다.
+  // 일반 사용자는 첫 화면으로 보냅니다.
   useEffect(() => {
-    if (!loggedIn) router.replace("/login");
-  }, [loggedIn, router]);
+    if (loggedIn && !isAdmin) router.replace("/");
+  }, [loggedIn, isAdmin, router]);
 
-  if (!loggedIn) return null;
+  if (!isAdmin && (loggedIn || !checked)) return null;
+  if (!isAdmin) {
+    return (
+      <main className="flex flex-1 items-center justify-center">
+        <LoginForm className="w-full max-w-md" />
+      </main>
+    );
+  }
   return <AdminContent key={refreshKey} onRefresh={() => setRefreshKey((prev) => prev + 1)} />;
 }
 

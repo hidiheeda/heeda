@@ -1,6 +1,9 @@
 // 백엔드(FastAPI) 주소입니다. 비어 있으면 같은 도메인의 /api 를 사용합니다(로컬 개발).
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "")
 
+// 구글 로그인을 시작하는 백엔드 주소입니다. 화면을 이동해야 하므로 api()로 부르지 않습니다.
+export const GOOGLE_LOGIN_URL = `${API_BASE_URL}/api/auth/google`
+
 // 백엔드가 실패 응답(4xx/5xx)을 보냈을 때 던지는 에러입니다.
 export class ApiError extends Error {
     constructor(public readonly status: number, message: string) {
@@ -18,6 +21,8 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     try {
         response = await fetch(`${API_BASE_URL}/api${path}`, {
             method: body === undefined ? "GET" : "POST",
+            // 배포에서는 백엔드 주소가 달라서, 로그인 쿠키를 함께 보내려면 필요합니다.
+            credentials: "include",
             headers:
                 body === undefined
                     ? undefined
@@ -51,7 +56,8 @@ export type ChatRequest = { question: string }
 export type ChatResponse = { answer: string }
 
 export type LoginRequest = { email: string; password: string }
-export type LoginResponse = { ok: boolean; email: string }
+export type LoginResponse = { ok: boolean; email: string; is_admin: boolean }
+export type MeResponse = { logged_in: boolean; email: string | null; is_admin: boolean }
 
 export type LogoutResponse = { ok: boolean }
 
