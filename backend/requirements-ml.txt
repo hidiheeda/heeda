@@ -3,3 +3,4 @@
 seaborn
 scikit-learn
 xgboost
+folium

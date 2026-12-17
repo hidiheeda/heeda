@@ -50,7 +50,7 @@ const PROJECTS: Project[] = [
     title: "서울시 CCTV 분석",
     description: "자치구별 CCTV와 범죄 현황을 함께 살펴봅니다.",
     tags: ["공공데이터", "자치구"],
-    href: "",
+    href: "/seoul",
     image: cctv,
     imageDark: cctvDark,
   },
