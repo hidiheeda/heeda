@@ -36,7 +36,7 @@ export function NavAuth() {
           href={isAdmin ? "/admin" : "/login"}
           aria-label={isAdmin ? "관리자 페이지" : "로그인"}
           title={isAdmin ? "관리자 페이지" : "로그인"}
-          className="rounded-md px-1 py-1.5 sm:px-1.5 hover:bg-muted transition-colors"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border transition-colors hover:bg-muted"
         >
           <User className="size-5 stroke-[1.75]" />
         </Link>
