@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from auth.controller.auth_controller import router as auth_router, set_auth_cookie
-from auth.service.auth_service import AuthService
 from chat.service.chat_service import ChatService
 from launcher.feature.controller.feature_controller import router as feature_router
 from mail.service.mail_service import MailService
@@ -19,6 +18,8 @@ from seoul.controller.cctv_controller import router as cctv_router
 from seoul.controller.crime_controller import router as crime_router
 from seoul.controller.population_controller import router as population_router
 from titanic.controller.titanic_controller import router as titanic_router
+from user.controller.user_controller import router as user_router
+from user.service.user_service import UserService
 
 # 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
 logging.basicConfig()
@@ -85,7 +86,7 @@ class MailResponse(BaseModel):
 
 @router.post("/login", response_model=LoginResponse)
 def login(data: LoginRequest, response: Response):
-    result = AuthService.login(data.email, data.password)
+    result = UserService.login(data.email, data.password)
     set_auth_cookie(response, "access_token", result["access_token"], result["expires_in"])
     return LoginResponse(ok=result["ok"], email=result["email"], is_admin=result["is_admin"])
 
@@ -114,5 +115,6 @@ router.include_router(feature_router)
 router.include_router(message_router)
 # router.include_router(saju_router)
 router.include_router(titanic_router)
+router.include_router(user_router)
 app.include_router(router)
 app.include_router(router, prefix="/api")

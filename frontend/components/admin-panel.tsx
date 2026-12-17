@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { Home, Settings, Star, User } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
 import { Button } from "@/components/ui/button";
+import { UserManager } from "@/components/user-manager";
 import { useAuthStore, useBookmarkStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
-type SettingMenu = "profile" | "inquiry" | "activity";
+type SettingMenu = "profile" | "users" | "inquiry" | "activity";
 
-const MENUS: SettingMenu[] = ["profile", "inquiry", "activity"];
+const MENUS: SettingMenu[] = ["profile", "users", "inquiry", "activity"];
 
 const MENU_CONTENT: Record<
   SettingMenu,
@@ -25,6 +26,11 @@ const MENU_CONTENT: Record<
       { label: "계정 상태", value: "활성" },
       { label: "보안 알림", value: "사용 중" },
     ],
+  },
+  users: {
+    label: "회원 관리",
+    description: "가입 신청을 승인하거나 거절합니다. 승인된 회원만 로그인할 수 있습니다.",
+    items: [],
   },
   inquiry: {
     label: "문의",
@@ -151,20 +157,24 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
           <h2 className="text-base font-semibold">{currentContent.label}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{currentContent.description}</p>
 
-          <dl className="mt-5 divide-y divide-border border-t border-b border-border text-sm">
-            {selectedMenu === "profile" && userEmail && (
-              <div className="flex items-center justify-between py-2.5">
-                <dt className="text-muted-foreground">이메일</dt>
-                <dd className="font-medium">{userEmail}</dd>
-              </div>
-            )}
-            {currentContent.items.map((item) => (
-              <div key={item.label} className="flex items-center justify-between py-2.5">
-                <dt className="text-muted-foreground">{item.label}</dt>
-                <dd className="font-medium">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {selectedMenu === "users" ? (
+            <UserManager />
+          ) : (
+            <dl className="mt-5 divide-y divide-border border-t border-b border-border text-sm">
+              {selectedMenu === "profile" && userEmail && (
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-muted-foreground">이메일</dt>
+                  <dd className="font-medium">{userEmail}</dd>
+                </div>
+              )}
+              {currentContent.items.map((item) => (
+                <div key={item.label} className="flex items-center justify-between py-2.5">
+                  <dt className="text-muted-foreground">{item.label}</dt>
+                  <dd className="font-medium">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
       </main>
     </div>

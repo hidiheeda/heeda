@@ -69,6 +69,7 @@ class AuthService():
                 user = payload.get("user") or {}
                 return {
                     "ok": True,
+                    "user_id": user.get("id"),
                     "email": user.get("email", email),
                     "is_admin": AuthService._is_admin(user.get("email")),
                     "access_token": payload["access_token"],
@@ -125,7 +126,7 @@ class AuthService():
     @staticmethod
     def finish_google_login(
         code: str | None, code_verifier: str | None, next_path: str | None
-    ) -> dict[str, int | str]:
+    ) -> dict[str, bool | int | str]:
         if not code or not code_verifier:
             raise HTTPException(status_code=400, detail="구글 로그인 정보가 없습니다.")
 
@@ -143,9 +144,12 @@ class AuthService():
             raise HTTPException(status_code=401, detail="구글 로그인 승인에 실패했습니다.")
 
         payload = response.json()
-        email = (payload.get("user") or {}).get("email")
+        user = payload.get("user") or {}
+        is_admin = AuthService._is_admin(user.get("email"))
         return {
-            "next_path": "/admin" if AuthService._is_admin(email) else AuthService._safe_path(next_path),
+            "user_id": user.get("id"),
+            "is_admin": is_admin,
+            "next_path": "/admin" if is_admin else AuthService._safe_path(next_path),
             "access_token": payload["access_token"],
             "expires_in": payload.get("expires_in", 3600),
         }
@@ -170,8 +174,13 @@ class AuthService():
             return logged_out
         if response.status_code != 200:
             raise HTTPException(status_code=502, detail="로그인 상태를 확인하지 못했습니다.")
-        email = response.json().get("email")
-        return {"logged_in": True, "email": email, "is_admin": AuthService._is_admin(email)}
+        user = response.json()
+        return {
+            "logged_in": True,
+            "user_id": user.get("id"),
+            "email": user.get("email"),
+            "is_admin": AuthService._is_admin(user.get("email")),
+        }
 
     # 로그인 방법과 상관없이 이메일로만 관리자를 구분합니다.
     @staticmethod

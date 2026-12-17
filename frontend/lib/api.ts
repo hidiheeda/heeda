@@ -61,6 +61,17 @@ export type MeResponse = { logged_in: boolean; email: string | null; is_admin: b
 
 export type LogoutResponse = { ok: boolean }
 
+export type UserItem = {
+    user_id: string
+    email: string
+    name: string
+    status: "pending" | "approved" | "rejected"
+    created_at: string
+}
+export type UserListResponse = { users: UserItem[] }
+export type UserStatusRequest = { status: "approved" | "rejected" }
+export type UserStatusResponse = { ok: boolean }
+
 export type MessageRequest = { content: string }
 export type MessageSendResponse = { ok: boolean }
 export type MessageItem = {
