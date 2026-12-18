@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "class-skeleton watcher",
+      "detail": "backend/에 새로 만든 빈 .py 파일에 클래스 뼈대를 채웁니다 (.claude/rules/naming-convention.md)",
+      "type": "process",
+      "command": "C:\\Users\\hi\\anaconda3\\envs\\venv\\python.exe",
+      "args": ["${workspaceFolder}\\.vscode\\class_skeleton_watcher.py"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" },
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}

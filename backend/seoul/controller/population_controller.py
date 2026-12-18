@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from ..model.seoul_model import PopulationResponse
+from ..model.district_model import PopulationResponse
 from ..service.population_service import PopulationService
 
 router = APIRouter()

@@ -95,3 +95,30 @@ export type FeaturePreviewResponse = {
 export type FeatureUploadResponse = { file_name: string; size: number; csv_file_name: string | null }
 
 export type HealthResponse = { status: string }
+
+// backend/seoul/model/allocation_request.py, allocation_result.py
+export type AllocationStrategyName = "equal" | "proportional" | "weighted" | "greedy" | "integer_programming" | "genetic"
+export type AllocationRequest = {
+    year: number
+    total_count: number
+    min_per_district: number
+    max_per_district: number
+    strategy: AllocationStrategyName
+}
+export type DistrictAllocation = {
+    district: string
+    cctv_count: number
+    added_count: number
+    current_arrest_rate: number
+    expected_arrest_rate: number
+}
+export type AllocationResponse = {
+    year: number
+    strategy: AllocationStrategyName
+    total_count: number
+    min_per_district: number
+    max_per_district: number
+    current_arrest_rate: number
+    expected_arrest_rate: number
+    districts: DistrictAllocation[]
+}

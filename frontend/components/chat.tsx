@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/lib/stores";
 import { api, type ChatRequest, type ChatResponse } from "@/lib/api";
-import mascotFront from "@/assets/mascot-front.svg";
-import mascotFrontDark from "@/assets/mascot-front-dark.svg";
 
 type Role = "user" | "assistant" | "error";
 type Message = { role: Role; text: string };
@@ -17,12 +14,11 @@ type Message = { role: Role; text: string };
 // 화면에 보이는 말하는 사람 이름입니다.
 const ROLE_LABEL: Record<Role, string> = { user: "나", assistant: "희다", error: "오류" };
 
-// 움직이는 사이트 마스코트입니다. 라이트/다크 모드에 맞는 그림만 보입니다.
-function Mascot() {
+// 대화가 없을 때 보이는 안내 문구입니다.
+function EmptyChat({ text }: { text: string }) {
   return (
-    <div className="flex h-full flex-1 items-center justify-center">
-      <Image src={mascotFront} alt="희다 마스코트 뱁새" className="aspect-4/3 w-full max-w-md object-cover object-[50%_73%] dark:hidden" />
-      <Image src={mascotFrontDark} alt="희다 마스코트 뱁새" className="hidden aspect-4/3 w-full max-w-md object-cover object-[50%_73%] dark:block" />
+    <div className="flex h-full flex-1 items-center justify-center text-sm text-muted-foreground">
+      {text}
     </div>
   );
 }
@@ -71,7 +67,7 @@ export function Chat() {
     }
   }
 
-  if (!loggedIn) return <Mascot />;
+  if (!loggedIn) return <EmptyChat text="로그인하면 희다와 이야기할 수 있어요." />;
 
   return (
     <>
@@ -81,7 +77,7 @@ export function Chat() {
         aria-label="대화 기록"
         style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowWrap: "anywhere" }}
       >
-        {messages.length === 0 && <Mascot />}
+        {messages.length === 0 && <EmptyChat text="희다에게 무엇이든 물어보세요." />}
         {messages.map((message, index) => (
           <article
             key={index}

@@ -1,11 +1,12 @@
-from email.message import EmailMessage
 import os
 import re
-import smtplib
 
+import httpx
 from fastapi import HTTPException
 
-MAIL_ADDRESS = "hidiheeda@gmail.com"
+# Resend로 hidiheeda.com 도메인 주소에서 같은 주소로 문의 메일을 보냅니다.
+MAIL_ADDRESS = "hi@hidiheeda.com"
+RESEND_URL = "https://api.resend.com/emails"
 EMAIL_PATTERN = re.compile(
     r"[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}"
 )
@@ -25,27 +26,37 @@ class MailService():
         if len(subject) > 100 or len(message) > 5000:
             raise HTTPException(status_code=400, detail="제목 또는 내용이 너무 깁니다.")
 
-        # Google이 앱 비밀번호를 공백으로 나눠 보여 주므로 공백을 제거합니다.
-        gmail_app_password = "".join(os.getenv("GMAIL_APP_PASSWORD", "").split())
-        if not gmail_app_password:
+        resend_api_key = os.getenv("RESEND_API_KEY", "").strip()
+        if not resend_api_key:
             raise HTTPException(
                 status_code=500,
                 detail="메일 발송 설정이 아직 완료되지 않았습니다.",
             )
 
-        mail = EmailMessage()
-        mail["From"] = MAIL_ADDRESS
-        mail["To"] = MAIL_ADDRESS
-        mail["Reply-To"] = email
-        mail["Subject"] = f"[홈페이지 문의] {subject}"
-        mail.set_content(f"보낸 사람: {email}\n\n{message}")
+        mail = {
+            # 보내는 주소는 인증한 도메인만 쓸 수 있으므로, 받은편지함에 보이는 이름 자리에 문의한 사람의 이메일을 넣습니다.
+            "from": f'"{email}" <{MAIL_ADDRESS}>',
+            "to": [MAIL_ADDRESS],
+            "reply_to": email,
+            "subject": f"[희다홈페이지] {subject}",
+            "text": f"보낸 사람: {email}\n\n{message}",
+        }
 
         try:
-            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
-                smtp.login(MAIL_ADDRESS, gmail_app_password)
-                smtp.send_message(mail)
-        except (smtplib.SMTPException, OSError) as error:
+            response = httpx.post(
+                RESEND_URL,
+                headers={"Authorization": f"Bearer {resend_api_key}"},
+                json=mail,
+                timeout=10,
+            )
+        except httpx.HTTPError as error:
             print(f"[MAIL] 발송 실패: {type(error).__name__}", flush=True)
+            raise HTTPException(
+                status_code=502,
+                detail="메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            )
+        if response.status_code >= 400:
+            print(f"[MAIL] 발송 실패: Resend {response.status_code} {response.text[:200]}", flush=True)
             raise HTTPException(
                 status_code=502,
                 detail="메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",

@@ -9,11 +9,11 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 GEO_PATH = DATA_DIR / "geo_data" / "seoul.json"
-MERGE_PATH = DATA_DIR / "derived_data" / "merge.csv"
+MERGE_PATH = DATA_DIR / "derived_data" / "_merge.csv"
 POLICE_PATH = DATA_DIR / "police_station.csv"
 MAP_PATH = DATA_DIR / "derived_data" / "seoul_map.html"
 
-# merge.csv에 없어서 범죄(2021년) ÷ 인구(2025년) × 10,000으로 계산합니다.
+# _merge.csv에 없어서 범죄(2021년) ÷ 인구(2025년) × 10,000으로 계산합니다.
 CRIME_RATE = "인구 1만 명당 범죄"
 
 # 컬럼 → (지도에 보이는 이름, 값 표시 형식). 첫 번째가 처음에 보입니다.
@@ -47,7 +47,7 @@ class MapService():
     def __init__(self):
         pass
 
-    # 자치구 경계에 merge.csv 값을 칠한 지도를 HTML 파일로 저장합니다.
+    # 자치구 경계에 _merge.csv 값을 칠한 지도를 HTML 파일로 저장합니다.
     @staticmethod
     def save_map() -> Path:
         frame = pd.read_csv(MERGE_PATH).set_index("구")
@@ -55,7 +55,7 @@ class MapService():
         geo = json.loads(GEO_PATH.read_text(encoding="utf-8-sig"))
         names = {feature["properties"]["name"] for feature in geo["features"]}
         if names != set(frame.index):
-            raise ValueError(f"경계와 merge.csv의 구 이름이 다릅니다: {names ^ set(frame.index)}")
+            raise ValueError(f"경계와 _merge.csv의 구 이름이 다릅니다: {names ^ set(frame.index)}")
 
         # 마우스를 올렸을 때 보여 줄 값을 경계 데이터에 붙입니다(원본 파일은 바꾸지 않습니다).
         for feature in geo["features"]:
@@ -96,14 +96,14 @@ class MapService():
         ).add_to(layer)
         layer.add_to(seoul_map)
 
-    # merge.csv에 있는 경찰서 위치(구마다 한 곳)를 점으로 찍습니다. 이름은 같은 좌표의 원본에서 찾습니다.
+    # _merge.csv에 있는 경찰서 위치(구마다 한 곳)를 점으로 찍습니다. 이름은 같은 좌표의 원본에서 찾습니다.
     @staticmethod
     def _add_police_stations(seoul_map: folium.Map, frame: pd.DataFrame) -> None:
         stations = pd.read_csv(POLICE_PATH).merge(
             frame[["위도", "경도"]], left_on=["latitude", "longitude"], right_on=["위도", "경도"]
         )
         if len(stations) != len(frame):
-            raise ValueError("merge.csv의 경찰서 위치가 police_station.csv와 다릅니다.")
+            raise ValueError("_merge.csv의 경찰서 위치가 police_station.csv와 다릅니다.")
         layer = folium.FeatureGroup(name="경찰서 위치")
         for station in stations.itertuples():
             folium.Marker(

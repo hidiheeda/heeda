@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from ..model.seoul_model import CrimeResponse
+from ..model.district_model import CrimeResponse
 from ..service.crime_service import CrimeService
 
 router = APIRouter()

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from ..model.seoul_model import CctvResponse
+from ..model.district_model import CctvResponse
 from ..service.cctv_service import CctvService
 
 router = APIRouter()

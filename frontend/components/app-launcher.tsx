@@ -3,9 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Funnel, Grip, LogIn, LogOut } from "lucide-react";
+import { BookOpen, Funnel, Grip, LogIn, LogOut, Sparkles } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { YinYangIcon } from "@/components/yin-yang-icon";
 import { GOOGLE_LOGIN_URL } from "@/lib/api";
 import { EPUB_URL } from "@/lib/epub-url";
 import { useAuthStore } from "@/lib/stores";
@@ -14,7 +13,7 @@ import { useLogout } from "@/lib/use-logout";
 const APPS = [
   { label: "피처작업", href: "/features", Icon: Funnel },
   ...(EPUB_URL ? [{ label: "이펍제작", href: EPUB_URL, Icon: BookOpen }] : []),
-  { label: "사주", href: "/saju", Icon: YinYangIcon },
+  { label: "페르소나", href: "/persona", Icon: Sparkles },
 ];
 
 const TILE_CLASS =

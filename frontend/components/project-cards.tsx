@@ -4,8 +4,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EPUB_URL } from "@/lib/epub-url";
-import mascotFront from "@/assets/mascot-front.svg";
-import mascotFrontDark from "@/assets/mascot-front-dark.svg";
 import cctv from "@/assets/projects/cctv.svg";
 import cctvDark from "@/assets/projects/cctv-dark.svg";
 import epub from "@/assets/projects/epub.svg";
@@ -69,15 +67,13 @@ const PROJECTS: Project[] = [
 export function ProjectCards() {
   return (
     <section aria-labelledby="projects-title" className="flex flex-col gap-6 py-6">
-      <header className="flex items-center justify-center gap-3 sm:gap-5">
-        <Image src={mascotFront} alt="" className="aspect-4/3 w-24 object-cover object-[50%_73%] sm:w-36 dark:hidden" />
-        <Image src={mascotFrontDark} alt="" className="hidden aspect-4/3 w-24 object-cover object-[50%_73%] sm:w-36 dark:block" />
-        <div className="flex flex-col gap-1.5">
-          <h1 id="projects-title" className="text-2xl font-bold tracking-tight sm:text-4xl">
-            희다랑 함께해요
-          </h1>
-          <p className="text-sm text-muted-foreground sm:text-base">궁금한 카드를 골라 보세요.</p>
-        </div>
+      <header className="flex flex-col gap-1.5 text-center">
+        <h2 id="projects-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
+          희디랑 함께 체험해봐요
+        </h2>
+        <p className="text-sm break-keep text-muted-foreground sm:text-base">
+          마스코트 희디가 기다려요. 궁금한 카드를 골라 보세요.
+        </p>
       </header>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -89,7 +85,7 @@ export function ProjectCards() {
               <CardHeader>
                 <CardDescription className="text-xs">{category}</CardDescription>
                 <CardTitle>
-                  <h2 className="font-bold">{title}</h2>
+                  <h3 className="font-bold">{title}</h3>
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-3">

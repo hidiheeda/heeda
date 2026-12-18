@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -8,25 +8,64 @@ import { Button } from "@/components/ui/button";
 const TOC = [
   {
     group: "데이터 준비",
-    items: [{ id: "seoul-sources", number: "01", title: "데이터 수집" }],
+    items: [
+      { id: "seoul-sources", number: "01", title: "데이터 수집" },
+      { id: "seoul-explore", number: "02", title: "데이터 탐색" },
+      { id: "seoul-geocoding", number: "03", title: "Geocoding API 실습 (선택)" },
+    ],
   },
   {
-    group: "데이터 탐색",
+    group: "데이터 분석 및 설계",
     items: [
-      { id: "seoul-cctv", number: "02", title: "자치구별 CCTV" },
-      { id: "seoul-crime", number: "03", title: "자치구별 5대 범죄" },
-      { id: "seoul-population", number: "04", title: "자치구별 인구" },
+      { id: "seoul-preprocessing", number: "04", title: "데이터 진단 및 전처리" },
+      { id: "seoul-compare", number: "05", title: "자치구별 지표 비교" },
+      { id: "seoul-architecture", number: "06", title: "프로젝트 아키텍처" },
+    ],
+  },
+  {
+    group: "최적화 및 시각화",
+    items: [
+      { id: "seoul-patterns", number: "07", title: "추천 디자인 패턴" },
+      { id: "seoul-algorithms", number: "08", title: "Strategy 패턴에 추가할 최적화 알고리즘" },
+      { id: "seoul-map", number: "09", title: "Folium 지도 시각화" },
     ],
   },
 ];
 
-export function SeoulToc() {
+// 목차에서 고른 단계 하나만 보여 줍니다. header는 늘 보이고, sections는 id가 맞는 것만 보입니다.
+export function SeoulSteps({
+  header,
+  sections,
+}: {
+  header: ReactNode;
+  sections: { id: string; content: ReactNode }[];
+}) {
+  const [selectedId, setSelectedId] = useState(TOC[0].items[0].id);
+
+  return (
+    <>
+      <SeoulToc selectedId={selectedId} onSelect={setSelectedId} />
+      <section
+        aria-labelledby="seoul-title"
+        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4"
+      >
+        {header}
+        {sections.map(({ id, content }) => (
+          <div key={id} hidden={id !== selectedId}>
+            {content}
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function SeoulToc({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
   const [open, setOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState("seoul-sources");
 
   function moveTo(id: string) {
-    setSelectedId(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    onSelect(id);
+    document.getElementById("seoul-contents")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
@@ -47,9 +86,9 @@ export function SeoulToc() {
         id="seoul-contents"
         aria-label="서울시 CCTV 목차"
         hidden={!open}
-        className="mt-3 rounded-2xl border border-border bg-white p-4 dark:bg-[#2e2e2e]"
+        className="mt-3 scroll-mt-28 rounded-2xl border border-border bg-white p-4 dark:bg-[#2e2e2e]"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {TOC.map(({ group, items }) => (
             <div key={group}>
               <p className="mb-2 px-2 text-sm font-semibold">{group}</p>
@@ -59,11 +98,12 @@ export function SeoulToc() {
                     <button
                       type="button"
                       aria-current={id === selectedId ? "step" : undefined}
+                      aria-controls={id}
                       onClick={() => moveTo(id)}
                       className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-2 text-sm text-muted-foreground hover:bg-neutral-100 hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground aria-[current=step]:bg-neutral-200 aria-[current=step]:font-semibold aria-[current=step]:text-foreground sm:min-h-10 dark:hover:bg-neutral-700 dark:aria-[current=step]:bg-neutral-600"
                     >
                       <span className="tabular-nums">{number}</span>
-                      {title}
+                      <span className="text-left break-keep">{title}</span>
                     </button>
                   </li>
                 ))}

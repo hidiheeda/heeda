@@ -17,6 +17,7 @@ from message.controller.message_controller import router as message_router
 from seoul.controller.cctv_controller import router as cctv_router
 from seoul.controller.crime_controller import router as crime_router
 from seoul.controller.population_controller import router as population_router
+from seoul.controller.seoul_controller import router as seoul_router
 from titanic.controller.titanic_controller import router as titanic_router
 from user.controller.user_controller import router as user_router
 from user.service.user_service import UserService
@@ -111,6 +112,7 @@ router.include_router(auth_router)
 router.include_router(cctv_router)
 router.include_router(crime_router)
 router.include_router(population_router)
+router.include_router(seoul_router)
 router.include_router(feature_router)
 router.include_router(message_router)
 # router.include_router(saju_router)
