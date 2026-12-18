@@ -2,15 +2,16 @@ import logging
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
-from fastapi import APIRouter, FastAPI, Request, Response
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+import resend
 
-from auth.controller.auth_controller import router as auth_router, set_auth_cookie
-from chat.service.chat_service import ChatService
+from dotenv import load_dotenv
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from auth.controller.auth_controller import login_router, router as auth_router
 from launcher.feature.controller.feature_controller import router as feature_router
-from mail.service.mail_service import MailService
+from mail.controller.mail_controller import router as mail_router
 from message.controller.message_controller import router as message_router
 # 사주는 최상위 saju/ 폴더로 옮기는 중이라 잠시 막아 둡니다.
 # from saju.controller.saju_controller import router as saju_router
@@ -20,7 +21,6 @@ from seoul.controller.population_controller import router as population_router
 from seoul.controller.seoul_controller import router as seoul_router
 from titanic.controller.titanic_controller import router as titanic_router
 from user.controller.user_controller import router as user_router
-from user.service.user_service import UserService
 
 # 타이타닉 로그(INFO)를 서버 터미널에 출력합니다.
 logging.basicConfig()
@@ -52,63 +52,9 @@ app.add_middleware(
 router = APIRouter()
 
 
-class Question(BaseModel):
-    question: str
-
-
-class ChatResponse(BaseModel):
-    answer: str
-
-
-class LoginRequest(BaseModel):
-    email: str
-    password: str
-
-
-class LoginResponse(BaseModel):
-    ok: bool
-    email: str
-    is_admin: bool
-
-
-class LogoutResponse(BaseModel):
-    ok: bool
-
-
-class MailRequest(BaseModel):
-    email: str
-    subject: str
-    message: str
-
-
-class MailResponse(BaseModel):
-    ok: bool
-
-
-@router.post("/login", response_model=LoginResponse)
-def login(data: LoginRequest, response: Response):
-    result = UserService.login(data.email, data.password)
-    set_auth_cookie(response, "access_token", result["access_token"], result["expires_in"])
-    return LoginResponse(ok=result["ok"], email=result["email"], is_admin=result["is_admin"])
-
-
-@router.post("/logout", response_model=LogoutResponse)
-def logout(response: Response):
-    response.delete_cookie("access_token")
-    return {"ok": True}
-
-
-@router.post("/mail", response_model=MailResponse)
-def send_mail(data: MailRequest, request: Request):
-    return MailService.send(data.email, data.subject, data.message, request)
-
-
-@router.post("/chat", response_model=ChatResponse)
-def chat(data: Question):
-    return ChatService.answer(data.question)
-
-
 router.include_router(auth_router)
+router.include_router(login_router)
+router.include_router(mail_router)
 router.include_router(cctv_router)
 router.include_router(crime_router)
 router.include_router(population_router)

@@ -1,61 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Home, Settings, Star, User } from "lucide-react";
+import { AGENT_SEATS, BambooOffice, ROOM_LABELS, type RoomId } from "@/components/bamboo-office";
+import { InquiryList, useInquiries } from "@/components/inquiry-list";
 import { LoginForm } from "@/components/login-form";
-import { Button } from "@/components/ui/button";
 import { UserManager } from "@/components/user-manager";
+import { api, type UserListResponse } from "@/lib/api";
 import { useAuthStore, useBookmarkStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
-type SettingMenu = "profile" | "users" | "inquiry" | "activity";
-
-const MENUS: SettingMenu[] = ["profile", "users", "inquiry", "activity"];
-
-const MENU_CONTENT: Record<
-  SettingMenu,
-  { label: string; description: string; items: { label: string; value: string }[] }
-> = {
-  profile: {
-    label: "내 정보 관리",
-    description: "관리자 계정 기본 정보입니다.",
-    items: [
-      { label: "권한 등급", value: "관리자" },
-      { label: "계정 상태", value: "활성" },
-      { label: "보안 알림", value: "사용 중" },
-    ],
-  },
-  users: {
-    label: "회원 관리",
-    description: "가입 신청을 승인하거나 거절합니다. 승인된 회원만 로그인할 수 있습니다.",
-    items: [],
-  },
-  inquiry: {
-    label: "문의",
-    description: "최근 등록된 문의 내역입니다.",
-    items: [
-      { label: "서비스 이용 시간 문의", value: "답변 완료" },
-      { label: "관리자 권한 확인 요청", value: "검토 중" },
-      { label: "챗 응답 형식 개선 제안", value: "접수됨" },
-    ],
-  },
-  activity: {
-    label: "내 활동 내역",
-    description: "최근 시스템 활동 기록입니다.",
-    items: [
-      { label: "관리자 홈 접속", value: "방금 전" },
-      { label: "로그인 승인 완료", value: "오늘" },
-      { label: "메인 페이지 조회", value: "오늘" },
-    ],
-  },
-};
-
 const TOOL_CLASS = "rounded-md p-1.5 hover:bg-muted transition-colors cursor-pointer";
 
-// 관리자에게만 관리자 화면을 보여 주고, 로그인 전이면 관리자 로그인을 보여 줍니다.
 export function AdminPanel() {
+  return <AdminGuard>{(onRefresh) => <AdminContent onRefresh={onRefresh} />}</AdminGuard>;
+}
+
+// 관리자에게만 children을 보여 주고, 로그인 전이면 관리자 로그인을 보여 줍니다. 메일 관리 페이지도 함께 씁니다.
+export function AdminGuard({ children }: { children: (onRefresh: () => void) => ReactNode }) {
   const router = useRouter();
   const checked = useAuthStore((state) => state.checked);
   const loggedIn = useAuthStore((state) => state.loggedIn);
@@ -75,14 +39,38 @@ export function AdminPanel() {
       </main>
     );
   }
-  return <AdminContent key={refreshKey} onRefresh={() => setRefreshKey((prev) => prev + 1)} />;
+  return <div key={refreshKey} className="flex flex-1 flex-col">{children(() => setRefreshKey((prev) => prev + 1))}</div>;
 }
 
 function AdminContent({ onRefresh }: { onRefresh: () => void }) {
   const userEmail = useAuthStore((state) => state.userEmail);
   const { bookmarked, toggle } = useBookmarkStore();
-  const [selectedMenu, setSelectedMenu] = useState<SettingMenu>("profile");
-  const currentContent = MENU_CONTENT[selectedMenu];
+  const router = useRouter();
+  const [room, setRoom] = useState<RoomId>("study");
+  const [pendingCount, setPendingCount] = useState(0);
+  const { data: inquiryData, error: inquiryError } = useInquiries();
+
+  // 접수처 위 말풍선(승인 대기 수)에 쓸 실제 데이터를 불러옵니다. 문의는 useInquiries가 불러옵니다.
+  useEffect(() => {
+    let alive = true;
+    api<UserListResponse>("/users")
+      .then(({ users }) => {
+        if (alive) setPendingCount(users.filter((user) => user.status === "pending").length);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const badges: Partial<Record<RoomId, string>> = {
+    reception: pendingCount > 0 ? `승인 대기 ${pendingCount}` : undefined,
+    mailbox: inquiryData && inquiryData.total > 0 ? `문의 ${inquiryData.total}` : undefined,
+    seoul: "빈자리 · 더미",
+    saju: "빈자리 · 더미",
+    epub: "빈자리 · 더미",
+  };
+  const seat = AGENT_SEATS.find(({ id }) => id === room);
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -123,59 +111,82 @@ function AdminContent({ onRefresh }: { onRefresh: () => void }) {
         {bookmarked && <span className="text-xs text-muted-foreground">북마크됨</span>}
       </header>
 
-      <main className="grid flex-1 grid-cols-1 gap-4 max-sm:content-start sm:grid-cols-[170px_1fr] lg:grid-cols-[240px_1fr]">
-        <aside
-          aria-label="관리자 메뉴"
-          className="border border-foreground/70 bg-card p-4 sm:min-h-[340px]"
-        >
-          <ul className="flex flex-col gap-1">
-            {MENUS.map((menu) => {
-              const active = selectedMenu === menu;
-              return (
-                <li key={menu}>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setSelectedMenu(menu)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "w-full justify-start",
-                      active ? "bg-muted font-semibold text-foreground" : "font-normal text-foreground/80",
-                    )}
-                  >
-                    {MENU_CONTENT[menu].label}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
+      <main className="flex flex-col gap-4">
+        <div>
+          <h1 className="text-lg font-semibold">희다의 대나무숲 사무소</h1>
+          <p className="text-sm text-muted-foreground">
+            방을 누르면 아래에 그 방의 업무가 나옵니다. 연구실의 빈자리에는 앞으로 AI 에이전트들이 들어옵니다.
+          </p>
+        </div>
 
-        <section
-          aria-label="메뉴 상세 영역"
-          className="border border-foreground/70 bg-card p-4 sm:min-h-[340px]"
-        >
-          <h2 className="text-base font-semibold">{currentContent.label}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{currentContent.description}</p>
+        <BambooOffice
+          selected={room}
+          badges={badges}
+          onSelect={setRoom}
+          onOpenMail={() => router.push("/admin/mail")}
+        />
 
-          {selectedMenu === "users" ? (
-            <UserManager />
-          ) : (
-            <dl className="mt-5 divide-y divide-border border-t border-b border-border text-sm">
-              {selectedMenu === "profile" && userEmail && (
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-muted-foreground">이메일</dt>
-                  <dd className="font-medium">{userEmail}</dd>
-                </div>
-              )}
-              {currentContent.items.map((item) => (
-                <div key={item.label} className="flex items-center justify-between py-2.5">
-                  <dt className="text-muted-foreground">{item.label}</dt>
-                  <dd className="font-medium">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </section>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section aria-labelledby="room-title" className="rounded-2xl border border-border bg-card p-4">
+            <h2 id="room-title" className="text-base font-semibold">
+              {ROOM_LABELS[room]}
+            </h2>
+            {room === "study" && (
+              <>
+                <p className="mt-1 text-sm text-muted-foreground">관리자 희다의 자리입니다.</p>
+                <dl className="mt-4 divide-y divide-border border-t border-b border-border text-sm">
+                  <div className="flex items-center justify-between py-2.5">
+                    <dt className="text-muted-foreground">이메일</dt>
+                    <dd className="font-medium">{userEmail}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2.5">
+                    <dt className="text-muted-foreground">권한</dt>
+                    <dd className="font-medium">관리자</dd>
+                  </div>
+                </dl>
+              </>
+            )}
+            {room === "reception" && (
+              <>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  가입 신청을 승인하거나 거절합니다. 승인된 회원만 로그인할 수 있습니다.
+                </p>
+                <UserManager />
+              </>
+            )}
+            {room === "mailbox" && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                희디가 홈페이지 메일 봉투로 들어온 문의를 hi@hidiheeda.com으로 나릅니다. 같은 IP는 10분에 3통, 하루
+                10통까지 보낼 수 있습니다. 받은 문의는 아래 목록에 있습니다.{" "}
+                <Link href="/admin/mail" className="underline underline-offset-2">
+                  메일 관리로 가기
+                </Link>
+              </p>
+            )}
+            {seat && (
+              <>
+                <p className="mt-1 text-sm text-muted-foreground">{seat.role}</p>
+                <p className="mt-4 rounded-xl border border-dashed border-border p-3 text-sm">
+                  아직 빈자리입니다. 이 방을 맡을 AI 에이전트를 연결하면 상태와 작업 기록이 여기에 나옵니다.
+                </p>
+              </>
+            )}
+          </section>
+
+          <section aria-labelledby="inquiry-title" className="rounded-2xl border border-border bg-card p-4">
+            <h2 id="inquiry-title" className="text-base font-semibold">
+              문의 목록
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              최신 20개입니다. 전체 목록과 메일 쓰기는{" "}
+              <Link href="/admin/mail" className="underline underline-offset-2">
+                메일 관리
+              </Link>
+              에서 합니다.
+            </p>
+            <InquiryList data={inquiryData} error={inquiryError} />
+          </section>
+        </div>
       </main>
     </div>
   );

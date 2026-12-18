@@ -6,3 +6,6 @@ openpyxl
 xlrd
 pandas
 scipy
+resend
+googlemaps
+folium

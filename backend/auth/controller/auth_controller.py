@@ -4,11 +4,13 @@ from urllib.parse import quote
 from fastapi import APIRouter, Cookie, HTTPException, Query, Response
 from fastapi.responses import RedirectResponse
 
-from auth.model.auth_model import MeResponse
+from auth.model.auth_model import LoginRequest, LoginResponse, LogoutResponse, MeResponse
 from auth.service.auth_service import AuthService
 from user.service.user_service import UserService
 
 router = APIRouter(prefix="/auth")
+# 관리자 로그인·로그아웃은 예전 주소(/login, /logout)를 그대로 쓰도록 /auth 없이 따로 둡니다.
+login_router = APIRouter()
 
 
 # 자바스크립트가 읽을 수 없는 쿠키에 담습니다. 배포(HTTPS)에서는 secure를 켭니다.
@@ -71,3 +73,16 @@ def google_callback(
 def me(response: Response, access_token: Annotated[str | None, Cookie()] = None):
     response.headers["Cache-Control"] = "no-store"
     return UserService.get_me(access_token)
+
+
+@login_router.post("/login", response_model=LoginResponse)
+def login(data: LoginRequest, response: Response):
+    result = UserService.login(data.email, data.password)
+    set_auth_cookie(response, "access_token", result["access_token"], result["expires_in"])
+    return LoginResponse(ok=result["ok"], email=result["email"], is_admin=result["is_admin"])
+
+
+@login_router.post("/logout", response_model=LogoutResponse)
+def logout(response: Response):
+    response.delete_cookie("access_token")
+    return {"ok": True}

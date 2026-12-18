@@ -85,6 +85,9 @@ export type MessageListResponse = { messages: MessageItem[] }
 
 export type MailRequest = { email: string; subject: string; message: string }
 export type MailResponse = { ok: boolean }
+export type InquiryItem = { id: number; email: string; subject: string; message: string; created_at: string }
+export type InquiryListResponse = { inquiries: InquiryItem[]; total: number; page: number; page_size: number }
+export type AdminMailRequest = { to_email: string; subject: string; message: string }
 
 export type FeaturePreviewResponse = {
     row_count: number
