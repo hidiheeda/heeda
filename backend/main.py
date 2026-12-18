@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import APIRouter, FastAPI, Response
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -99,8 +99,8 @@ def logout(response: Response):
 
 
 @router.post("/mail", response_model=MailResponse)
-def send_mail(data: MailRequest):
-    return MailService.send(data.email, data.subject, data.message)
+def send_mail(data: MailRequest, request: Request):
+    return MailService.send(data.email, data.subject, data.message, request)
 
 
 @router.post("/chat", response_model=ChatResponse)
