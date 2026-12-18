@@ -13,7 +13,7 @@ export class ApiError extends Error {
 
 // 모든 백엔드 요청은 이 함수를 거칩니다. body가 있으면 POST, 없으면 GET으로 보냅니다.
 // body가 파일(Blob)이면 JSON으로 바꾸지 않고 파일 그대로 보냅니다.
-// path 예: "/chat" → `${API_BASE_URL}/api/chat`
+// path 예: "/mail" → `${API_BASE_URL}/api/mail`
 export async function api<T>(path: string, body?: unknown): Promise<T> {
     const isFile = body instanceof Blob
     let response: Response
@@ -51,10 +51,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     }
 }
 
-// API 계약: 백엔드 Pydantic 모델(backend/main.py, saju_controller.py)과 같은 키를 씁니다.
-export type ChatRequest = { question: string }
-export type ChatResponse = { answer: string }
-
+// API 계약: 백엔드 Pydantic 모델(각 기능의 model 파일, 예: backend/auth/model/auth_model.py)과 같은 키를 씁니다.
 export type LoginRequest = { email: string; password: string }
 export type LoginResponse = { ok: boolean; email: string; is_admin: boolean }
 export type MeResponse = { logged_in: boolean; email: string | null; is_admin: boolean }
